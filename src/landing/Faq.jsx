@@ -1,0 +1,116 @@
+import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Plus } from "lucide-react";
+
+var QUESTIONS = [
+  {
+    q: "Who can sign up?",
+    a: "Any VIT student with an @vitstudent.ac.in email address. We send a 6-digit code to that address to confirm it is yours.",
+  },
+  {
+    q: "Where do the drives come from?",
+    a: "From the placement and internship mails sent to the batch mailing list. We never read your own inbox, and private mails such as one-time passwords are discarded as soon as they arrive.",
+  },
+  {
+    q: "Can it get something wrong?",
+    a: "Yes. Every drive has the original mail's subject and date on its page, so check the source before you apply. When the system is not sure about a mail, a person reviews it before it reaches the feed.",
+  },
+  {
+    q: "What do you store about me?",
+    a: "Your name, email, a hashed password, and the profile details and tracker notes you add yourself.",
+  },
+  {
+    q: "Is it free?",
+    a: "Yes.",
+  },
+  {
+    q: "Is there an app?",
+    a: "It is a web app that you can add to your phone's home screen from the browser, so it opens like an app.",
+  },
+];
+
+function Item(props) {
+  var open = props.open;
+  var panelId = "faq-panel-" + props.index;
+  var buttonId = "faq-button-" + props.index;
+
+  return (
+    <div className="border-t border-line first:border-t-0">
+      <h3>
+        <button
+          type="button"
+          id={buttonId}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={props.onToggle}
+          className="flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left font-display text-lg font-medium"
+        >
+          {props.item.q}
+          <motion.span
+            animate={{ rotate: open ? 45 : 0 }}
+            transition={{ duration: 0.2 }}
+            className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-muted"
+            aria-hidden="true"
+          >
+            <Plus size={16} />
+          </motion.span>
+        </button>
+      </h3>
+      <AnimatePresence initial={false}>
+        {open ? (
+          <motion.div
+            id={panelId}
+            role="region"
+            aria-labelledby={buttonId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="overflow-hidden"
+          >
+            <p className="max-w-2xl pb-6 leading-relaxed text-muted">{props.item.a}</p>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default function Faq() {
+  var openState = useState(0);
+  var openIndex = openState[0];
+  var setOpenIndex = openState[1];
+
+  var items = [];
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    items.push(
+      <Item
+        key={QUESTIONS[i].q}
+        item={QUESTIONS[i]}
+        index={i}
+        open={openIndex === i}
+        onToggle={makeToggle(i)}
+      />
+    );
+  }
+
+  // Click an open question to close it, click a closed one to open it (only one open at a time)
+  function makeToggle(index) {
+    return function () {
+      if (openIndex === index) {
+        setOpenIndex(-1);
+      } else {
+        setOpenIndex(index);
+      }
+    };
+  }
+
+  return (
+    <section id="faq" className="mx-auto max-w-6xl px-5 pb-24">
+      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <h2 className="font-display text-3xl font-semibold sm:text-4xl">Questions students ask first</h2>
+        <div>{items}</div>
+      </div>
+    </section>
+  );
+}
