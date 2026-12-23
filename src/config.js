@@ -16,7 +16,7 @@ export var LANDING_STATS = {
 };
 
 // The AI features need ANTHROPIC_API_KEY on the backend. If you launch without the key, set this to false:
-// it hides the "Ask instead of scrolling" row and the "AI fills the gap" sentence on the landing page.
+// it hides the "You can just ask" row and the "AI helps us look" sentence on the landing page.
 export var SHOW_AI_ON_LANDING = true;
 
 // Animated grid behind the logged-in pages. The landing page always has it.

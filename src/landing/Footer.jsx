@@ -7,7 +7,7 @@ export default function Footer() {
         <div>
           <Logo />
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
-            Built by Shresth Pathak, B.Tech IT at VIT. Not run by or affiliated with VIT or its placement office.
+            This site is not run by VIT or its placement office.
           </p>
         </div>
         <nav aria-label="Footer" className="flex gap-6 text-sm text-muted">
@@ -15,15 +15,7 @@ export default function Footer() {
             How it works
           </a>
           <a className="transition-colors hover:text-text" href="#faq">
-            FAQ
-          </a>
-          <a
-            className="transition-colors hover:text-text"
-            href="https://github.com/Shresth270/placement-tracker"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Source code
+            Questions
           </a>
         </nav>
       </div>

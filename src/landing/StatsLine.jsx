@@ -10,11 +10,11 @@ export default function StatsLine() {
         <span className="text-text">
           <CountUp value={LANDING_STATS.mailsRead} />+
         </span>{" "}
-        mails and turned them into{" "}
+        mails and made{" "}
         <span className="text-text">
           <CountUp value={LANDING_STATS.drivesTracked} />+
         </span>{" "}
-        drives you can filter, track and get reminders for.
+        cards out of them.
       </p>
     </section>
   );

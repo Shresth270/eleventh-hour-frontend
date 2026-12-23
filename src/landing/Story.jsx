@@ -7,27 +7,29 @@ import { SAMPLE_CARDS, SAMPLE_MAIL } from "./sampleData.js";
 import { SHOW_AI_ON_LANDING } from "@/config.js";
 
 // "How it works": the page sticks in place while you scroll, and the picture on the right
-// moves through three steps: mail -> details pulled out -> your feed.
+// moves through three steps: the mail -> the important bits -> your cards.
 // If the device asks for reduced motion, the three steps are shown one under another instead.
 
-var EXTRACT_TEXT = "The fixed mail template is read first. ";
+var HEADING = "We turn a long mail into one small card";
+
+var FIND_TEXT = "Which company is it? When is the last day? Who can apply? We pick the answers out of the mail. ";
 if (SHOW_AI_ON_LANDING) {
-  EXTRACT_TEXT = EXTRACT_TEXT + "If something is missing, AI fills the gap, and only with text that appears in the mail. ";
+  FIND_TEXT = FIND_TEXT + "If one is hard to find, AI helps us look. ";
 }
-EXTRACT_TEXT = EXTRACT_TEXT + "Anything uncertain goes to a review queue instead of your feed.";
+FIND_TEXT = FIND_TEXT + "If we are not sure, a person checks it first.";
 
 var STEPS = [
   {
-    title: "A mail reaches the batch list",
-    text: "Placement mails come as forwards, replies, reminders and shortlists. Every 15 minutes we check the list for new ones and skip anything private, like one-time passwords.",
+    title: "A mail comes in",
+    text: "Your college sends lots of mails about jobs and internships. Every 15 minutes, we look for new ones.",
   },
   {
-    title: "The details are pulled out",
-    text: EXTRACT_TEXT,
+    title: "We find the important bits",
+    text: FIND_TEXT,
   },
   {
-    title: "You see what's yours",
-    text: "Drives are sorted by what closes first and marked eligible or not from your CGPA, backlogs and branch. One tap adds a drive to your tracker.",
+    title: "You get a small card",
+    text: "The card that closes first sits on top. Green means you can apply. Red means you can't. Like one? Tap Track and we keep it for you.",
   },
 ];
 
@@ -110,7 +112,7 @@ function StaticStory() {
   }
   return (
     <section id="how-it-works" className="mx-auto max-w-6xl px-5 py-24">
-      <h2 className="font-display text-3xl font-semibold sm:text-4xl">From a long mail to one clear card</h2>
+      <h2 className="font-display text-3xl font-semibold sm:text-4xl">{HEADING}</h2>
       <div className="mt-12 flex flex-col gap-16">{rows}</div>
     </section>
   );
@@ -191,7 +193,7 @@ export default function Story() {
     <section id="how-it-works" ref={sectionRef} className="relative h-[320svh]">
       <div className="sticky top-16 flex h-[calc(100svh-4rem)] items-center overflow-hidden">
         <div className="mx-auto w-full max-w-6xl px-5">
-          <h2 className="font-display text-2xl font-semibold sm:text-4xl">From a long mail to one clear card</h2>
+          <h2 className="font-display text-2xl font-semibold sm:text-4xl">{HEADING}</h2>
 
           <div className="mt-6 grid gap-6 lg:mt-12 lg:grid-cols-2 lg:items-center lg:gap-16">
             <div>

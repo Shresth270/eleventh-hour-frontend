@@ -12,13 +12,13 @@ import { SAMPLE_REMINDER_AT } from "./sampleData.js";
 function EligibilityDemo() {
   return (
     <div className="flex flex-wrap gap-2">
-      <Chip tone="mint">Eligible for you</Chip>
+      <Chip tone="mint">You can apply</Chip>
       <Chip tone="rose">Needs 8.0 CGPA</Chip>
     </div>
   );
 }
 
-// A highlight moves through the statuses, the way a drive moves through your tracker
+// A highlight moves through the steps, the way a card moves through your tracker
 var STATUSES = ["Saved", "Applied", "Shortlisted", "Interviewing", "Offered"];
 
 function TrackerDemo() {
@@ -96,7 +96,7 @@ function ReminderDemo() {
 // The question types itself, waits, clears, and the next one starts
 var QUESTIONS = [
   "Which internships close this week?",
-  "Am I eligible for Halden Robotics?",
+  "Can I apply to Halden Robotics?",
   "Remind me a day before the Meridian test",
 ];
 
@@ -170,26 +170,26 @@ function AskDemo() {
 
 var ROWS = [
   {
-    title: "Eligibility, checked for you",
-    text: "Add your register number and CGPA once. Every drive shows whether you meet the CGPA, backlog, branch and batch rules, and tells you which rule you miss.",
+    title: "It tells you if you can apply",
+    text: "Tell us your CGPA and branch once. Then each card says if you can apply. If you can't, it tells you why.",
     demo: EligibilityDemo,
     copilot: false,
   },
   {
-    title: "A tracker for every application",
-    text: "Save a drive, then move it from applied to shortlisted to offered. Keep notes for yourself on each one.",
+    title: "It remembers where you applied",
+    text: "Save the cards you like. When something happens, move the card along. You can write notes on it too.",
     demo: TrackerDemo,
     copilot: false,
   },
   {
-    title: "Reminders before it's too late",
-    text: "Pick a time for any drive. Deadlines and test dates that are coming up show in your bell as they get close.",
+    title: "It reminds you in time",
+    text: "The bell shows what closes soon and which tests are near. You can also pick your own time for any card.",
     demo: ReminderDemo,
     copilot: false,
   },
   {
-    title: "Ask instead of scrolling",
-    text: "Press Ctrl+K and ask in plain words. You get matching drives back, with your eligibility, and can save them from the chat.",
+    title: "You can just ask",
+    text: "Press Ctrl+K and ask a question, like you would ask a friend. It finds the right cards for you.",
     demo: AskDemo,
     copilot: true,
   },
@@ -206,7 +206,7 @@ export default function Features() {
     rows.push(
       <div
         key={row.title}
-        className="grid gap-4 border-t border-line py-8 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-[1fr_1.1fr_0.9fr] lg:items-center lg:gap-10"
+        className="grid gap-4 border-t border-line py-8 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-10"
       >
         <h3 className="font-display text-xl font-semibold sm:text-2xl">{row.title}</h3>
         <p className="max-w-md leading-relaxed text-muted">{row.text}</p>
@@ -220,7 +220,7 @@ export default function Features() {
   return (
     <section id="features" className="mx-auto max-w-6xl px-5 py-24">
       <h2 className="max-w-xl font-display text-3xl font-semibold sm:text-4xl">
-        Once it's sorted, it works for you
+        Here's what you get
       </h2>
       <div className="mt-12 rounded-3xl border border-line bg-deep px-6 py-8 shadow-card sm:px-10 sm:py-10">{rows}</div>
     </section>

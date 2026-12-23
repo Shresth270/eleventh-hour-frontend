@@ -17,7 +17,8 @@ npm run dev
 Open http://localhost:5173.
 
 - `.env` points to the live backend. When you run the backend on your laptop, change `VITE_API_URL` to `http://localhost:5050`.
-- To see the logged-in pages before the login form exists (Phase 5.2), set `VITE_SKIP_AUTH=true` in `.env`. It works only with `npm run dev`.
+- To try signing up without real emails, run the backend on your laptop with `EMAIL_MODE=console`. The code then shows on the page (only with `npm run dev`) and in the backend's terminal.
+- To look at the logged-in pages without a backend, set `VITE_SKIP_AUTH=true` in `.env`. It works only with `npm run dev`.
 
 ## Deploy (Vercel)
 
@@ -46,16 +47,36 @@ Open http://localhost:5173.
 | Path | What it holds |
 | --- | --- |
 | `src/config.js` | App name, API address, landing-page numbers, AI switch |
+| `src/App.jsx` | Which address shows which page |
+| `src/pages/` | One file per page: Landing, Signup, Login, ForgotPassword, NotFound, and `app/` for the logged-in pages |
+| `src/landing/` | The landing page sections |
+| `src/components/auth/` | The blue pass, the six code boxes, "Send me a new code" |
+| `src/components/feed/` | The cards, the filters, the big countdown, the loading shapes |
+| `src/components/drive/` | The parts of a card's own page: can I apply, the facts, the story so far, the mail |
+| `src/components/layout/` | AppShell (sidebar and bars), AccountMenu, ProtectedRoute, LoadingScreen, ServerDown |
+| `src/components/ui/` | Small pieces used everywhere: Button, TextField, Chip, Countdown, Logo, ... |
+| `src/context/` | Things every page can ask for: `useAuth()`, `useTheme()`, `useToast()`, `useFeedCache()` |
+| `src/lib/` | Helpers without any drawing: calling the server, dates, words for a card, codes, filters |
+| `src/index.css` | Colours, fonts and base styles (the design system) |
 | `brand/` | Logo files for the README, GitHub, LinkedIn and slides |
 | `public/` | Tab icon, phone icons, install settings, link preview picture |
-| `src/lib/api.js` | The one function every backend call goes through (token, 401, 429, offline) |
-| `src/context/AuthContext.jsx` | Who is logged in; `useAuth()` |
-| `src/context/ThemeContext.jsx` | Light or dark; `useTheme()` |
-| `src/components/ui/` | Button, Chip, Logo, InteractiveCard, Countdown, RollingText, TrackButton, LiveBackground, ThemeToggle |
-| `src/components/layout/` | AppShell (sidebar / bottom bar / page transitions), ProtectedRoute, LoadingScreen |
-| `src/pages/` | Landing, Login, Signup, NotFound, and `app/` pages inside the shell |
-| `src/landing/` | The landing page sections |
-| `src/index.css` | Colours, fonts and base styles (the design system) |
+
+## How logging in works
+
+1. **Sign up** (`pages/Signup.jsx`): email, name and password go to the server, and the server mails a 6-digit code.
+2. **The code** (`components/auth/VerifyStep.jsx`): the right code gives back a token. `useAuth().saveLogin()` keeps it in `localStorage`.
+3. **Every request** goes through `lib/api.js`, which adds the token. If the server answers 401, the login is over: the token is deleted and the login page says so.
+4. **The free server sleeps** when nobody uses it. `lib/wakeServer.js` wakes it as soon as the site opens, and the pages explain the wait. A sleeping server never logs you out.
+
+The code screen is remembered in `sessionStorage`, because phones often close a tab while you read your mail. The password is never saved.
+
+## How the feed works
+
+- **The filters live in the address bar** (`lib/feedFilters.js`), so a refresh, the back button and a shared link keep them.
+- **`lib/useFeed.js`** loads the cards. Lists that were already loaded are kept for 5 minutes in `FeedCacheContext`, so going back is instant and lands on the same spot.
+- **`lib/useTrack.js`** changes the Track button at once and tells the server right after. If the server says no, the button goes back.
+- **`lib/cardMorph.js`** makes a card grow into its page with the browser's View Transitions API. Browsers without it simply show the page.
+- **Dates** (`lib/dates.js`) are always shown in India time, like in the mails.
 
 ## Themes and colour rules
 
@@ -64,20 +85,25 @@ Dark and light themes live in `src/index.css` as two sets of `--c-*` variables. 
 The theme follows the device until the user presses the sun/moon switch; the choice is saved on that device.
 
 Blue = the system (buttons, links, selected). Amber = time pressure only (deadlines, countdowns).
-Mint = eligible. Rose = not eligible. Keep each colour to its one meaning.
+Mint = yes (you can apply, the code is right). Rose = no (you can't apply, something went wrong).
+Keep each colour to its one meaning.
 For small text use the `-text` versions (`text-amber-text`, `text-mint-text`, `text-rose-text`), which stay readable in both themes.
 
-## Reusable pieces for the next phases
+## Reusable pieces
 
 | Component | Use it for |
 | --- | --- |
 | `InteractiveCard` | Any card: tilts toward the mouse, lifts, light follows the cursor (still on phones) |
 | `Countdown` | "closes in 2d 4h" chips; `live` adds ticking seconds with rolling digits |
-| `TrackButton` | Track / Tracked toggle with a small burst |
+| `TrackButton` | Track / Tracked toggle with a small burst; `ask` makes it ask before removing |
+| `TextField`, `PasswordField` | A box with its label, a hint and an error message |
+| `Notice` | A message inside a page (blue for info, red for errors) |
+| `useToast()` | A small message at the bottom that goes away by itself |
+| `FeedMessage` | "Nothing here" and "something went wrong", with a button |
 | `LiveBackground` | The animated grid; `quiet` version runs inside the app (turn off with `LIVE_BACKGROUND_IN_APP` in config.js) |
 | `ThemeToggle` | The light/dark switch |
 | `Logo` / `LogoMark` | The logo with the name, or the clock alone (`size`, `calm`, `spin`) |
-| `LoadingScreen` | Full-page loading: the clock with its long hand turning |
+| `LoadingScreen`, `MiniClock` | Loading: the clock with its long hand turning, for a whole page or inside a button |
 
 ## The logo
 

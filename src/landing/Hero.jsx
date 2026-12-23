@@ -6,7 +6,6 @@ import RevealText from "./RevealText.jsx";
 import MailPaper from "./MailPaper.jsx";
 import SampleCard from "./SampleCard.jsx";
 import { SAMPLE_CARDS } from "./sampleData.js";
-import { APP_NAME } from "@/config.js";
 
 // The hero plays one sequence, once:
 //   headline words rise -> the mail appears -> its details get highlighted one by one
@@ -108,8 +107,8 @@ export default function Hero() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.9 }}
           >
-            {APP_NAME} reads the batch mailing list every 15 minutes, pulls out the company, deadline and
-            eligibility, and shows you the drives you can actually apply to.
+            Your college sends a lot of placement mails. We read them for you. Then we show you what you can
+            apply to, and when it closes.
           </motion.p>
 
           <motion.div

@@ -113,6 +113,10 @@
   --color-rose: var(--c-rose);
   --color-rose-text: var(--c-rose-text);
 
+  /* A light touch of blue or red on a solid box, for messages with text in them */
+  --color-signal-soft: color-mix(in oklab, var(--c-signal) 12%, var(--c-panel));
+  --color-rose-soft: color-mix(in oklab, var(--c-rose) 12%, var(--c-panel));
+
   --color-paper: var(--c-paper);
   --color-paper-ink: var(--c-paper-ink);
   --color-paper-line: var(--c-paper-line);
@@ -161,8 +165,12 @@
     color: var(--c-text);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
+  }
+
+  /* The links at the top of the landing page glide to their section */
+  html:has(#how-it-works) {
+    scroll-behavior: smooth;
   }
 
   body {
@@ -266,6 +274,32 @@
   }
 }
 
+/* ---------- The blue pass on the login pages (components/auth/PassCard.jsx) ----------
+   The same blue as the logo, with thin rings around its clock. */
+.pass-card {
+  --c-spotlight: rgba(255, 255, 255, 0.2);
+  background:
+    repeating-radial-gradient(circle at 82% 34%, transparent 0 41px, rgba(255, 255, 255, 0.09) 41px 42px),
+    linear-gradient(165deg, #4f62f2, #1d3ef2 58%, #0d32dc);
+}
+
+/* ---------- Loading shapes ----------
+   Grey blocks with a soft light running over them. */
+.skeleton {
+  background: linear-gradient(100deg, var(--c-panel-hi) 35%, var(--c-line) 50%, var(--c-panel-hi) 65%);
+  background-size: 250% 100%;
+  animation: skeleton 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
 /* ---------- Theme switch ----------
    The new theme grows out of the switch as a circle (ThemeToggle.jsx runs the animation). */
 ::view-transition-old(root),
@@ -274,9 +308,60 @@
   mix-blend-mode: normal;
 }
 
+/* ---------- A card grows into its page ----------
+   lib/cardMorph.js adds "card-moving" to <html> while it runs. The browser moves the box, the letter and
+   the company name from the old place to the new one. Here we only say how fast, and what fades. */
+.card-moving::view-transition-group(*) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The new picture is there from the start, and the old one fades away on top of it. So nothing gets dim. */
+.card-moving::view-transition-old(root),
+.card-moving::view-transition-old(card-box) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: page-out 170ms ease-out both;
+}
+
+.card-moving::view-transition-new(card-box) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+/* The two pictures of the box have different shapes: keep the top left corner in place, don't stretch,
+   and cut off what doesn't fit */
+.card-moving::view-transition-old(card-box),
+.card-moving::view-transition-new(card-box) {
+  height: 100%;
+  overflow: clip;
+  object-fit: none;
+  object-position: left top;
+  border-radius: 1.25rem;
+}
+
+/* The bars stay on top of the moving card */
+.card-moving .shell-top {
+  view-transition-name: shell-top;
+}
+
+.card-moving .shell-side {
+  view-transition-name: shell-side;
+}
+
+.card-moving .shell-bottom {
+  view-transition-name: shell-bottom;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
 /* Anyone who asks their device for less motion gets none of our ambient motion */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:has(#how-it-works) {
     scroll-behavior: auto;
   }
   *,

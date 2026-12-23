@@ -32,7 +32,7 @@ export default function SampleCard(props) {
     eligibility = (
       <Chip tone="mint">
         <Check size={12} aria-hidden="true" />
-        Eligible for you
+        You can apply
       </Chip>
     );
   } else {

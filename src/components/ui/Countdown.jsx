@@ -6,6 +6,7 @@ import RollingText from "./RollingText.jsx";
 // A chip that counts down to a time, for example "closes in 2d 04:13:07".
 //   target    the time it counts to (milliseconds, like Date.getTime())
 //   prefix    words before the time (default "closes in")
+//   overText  what to show when the time has passed (default "Closed")
 //   live      true = show seconds and tick every second; false = "5d 2h", updates every 30 s
 //   urgentMs  under this much time left the chip turns amber with a pulsing dot (default 3 days)
 
@@ -68,7 +69,7 @@ export default function Countdown(props) {
 
   var left = props.target - now;
   if (left <= 0) {
-    return <Chip className={props.className}>Closed</Chip>;
+    return <Chip className={props.className}>{props.overText || "Closed"}</Chip>;
   }
 
   var urgent = left < urgentMs;

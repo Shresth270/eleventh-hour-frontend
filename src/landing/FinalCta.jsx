@@ -13,10 +13,10 @@ export default function FinalCta() {
         <div className="relative lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12">
           <div>
             <h2 className="max-w-2xl font-display text-3xl leading-tight font-semibold sm:text-5xl">
-              Don't learn about a deadline after it closes.
+              Don't miss the last day.
             </h2>
             <p className="mt-4 max-w-lg text-lg text-muted">
-              It takes a minute to sign up. Add your CGPA and branch, and the feed starts working for you.
+              Signing up takes about a minute. Tell us your CGPA and branch, and we'll show you what you can apply to.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button to="/signup" size="lg">

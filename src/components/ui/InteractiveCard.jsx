@@ -6,6 +6,8 @@ import { motion, useReducedMotion, useSpring } from "motion/react";
 // On phones (no mouse) and with reduced motion it stays still.
 //   still      true = no tilt or lift (light still follows the cursor)
 //   tilt       maximum tilt in degrees (default 4)
+//   bare       true = no panel colour and border (the card brings its own look)
+//   morph      a name for the "card grows into a page" effect (see lib/cardMorph.js)
 //   className  extra classes (padding and so on)
 
 var SPRING = { stiffness: 220, damping: 22, mass: 0.6 };
@@ -42,21 +44,25 @@ export default function InteractiveCard(props) {
     rotateY.set(0);
   }
 
+  var look = "rounded-2xl border border-line bg-panel shadow-card ";
+  if (props.bare) {
+    look = "";
+  }
+
   return (
     <motion.div
       ref={cardRef}
+      data-morph={props.morph}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       whileHover={still ? undefined : { y: -3 }}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
       style={{ rotateX: rotateX, rotateY: rotateY, transformPerspective: 1000 }}
-      className={
-        "spot-card relative rounded-2xl border border-line bg-panel shadow-card " + (props.className || "")
-      }
+      className={"spot-card relative " + look + (props.className || "")}
     >
       <span className="spot-fill" aria-hidden="true" />
       <span className="spot-border" aria-hidden="true" />
-      <div className="relative">{props.children}</div>
+      <div className="relative h-full">{props.children}</div>
     </motion.div>
   );
 }

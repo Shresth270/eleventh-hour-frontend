@@ -1,5 +1,8 @@
+import usePageTitle from "@/lib/usePageTitle.js";
+
 // Temporary page body until the real page is built in a later phase.
 export default function PagePlaceholder(props) {
+  usePageTitle(props.title);
   return (
     <div>
       <h1 className="font-display text-3xl font-semibold">{props.title}</h1>

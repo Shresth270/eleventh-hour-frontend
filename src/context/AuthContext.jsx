@@ -1,14 +1,27 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api, getToken, setToken, clearToken, AUTH_EXPIRED_EVENT } from "@/lib/api.js";
+import { api, getToken, setToken, clearToken, AUTH_EXPIRED_EVENT, TOKEN_KEY } from "@/lib/api.js";
 
 // Holds "who is logged in" for the whole app.
 // Read it in any component with: var auth = useAuth();
 //   auth.user          the logged-in user, or null
-//   auth.loading       true while the saved token is being checked at start-up
-//   auth.sessionEnded  true when the server rejected the token (shown on the login page in 5c)
-//   auth.saveLogin(token, user)   call after login or verify-email succeeds
-//   auth.logout()                 forget the token on this device
-//   auth.logoutEverywhere()       ask the server to end all sessions, then logout
+//   auth.loading       true while the saved login is being checked at start-up
+//   auth.offline       true when a login is saved but the server does not answer
+//   auth.retry()       check the saved login again (the "Try again" button)
+//   auth.sessionEnded  true when the server says the saved login is over (shown on the login page)
+//   auth.saveLogin(token, user)   call after login, verify-email or reset-password succeeds
+//   auth.logout()                 forget the login on this device
+//   auth.logoutEverywhere()       end every login of this account. Throws if the server can't be reached,
+//                                 and then nothing is logged out.
+
+// A sleeping server needs up to a minute, so we keep trying a little longer than that
+var KEEP_TRYING_MS = 75 * 1000;
+var PAUSE_MS = 3000;
+
+function wait(ms) {
+  return new Promise(function (resolve) {
+    setTimeout(resolve, ms);
+  });
+}
 
 var AuthContext = createContext(null);
 
@@ -17,42 +30,70 @@ export function AuthProvider(props) {
   var user = userState[0];
   var setUser = userState[1];
 
-  var loadingState = useState(true);
-  var loading = loadingState[0];
-  var setLoading = loadingState[1];
+  // "checking", "ready" or "offline"
+  var statusState = useState("checking");
+  var status = statusState[0];
+  var setStatus = statusState[1];
 
   var endedState = useState(false);
   var sessionEnded = endedState[0];
   var setSessionEnded = endedState[1];
 
-  // On first load: if a token is saved, ask the server who it belongs to.
-  useEffect(function () {
-    var cancelled = false;
+  // Goes up by one each time "Try again" is pressed, which runs the check below again
+  var attemptState = useState(0);
+  var attempt = attemptState[0];
+  var setAttempt = attemptState[1];
 
-    async function checkSavedLogin() {
-      if (!getToken()) {
-        setLoading(false);
-        return;
-      }
-      try {
-        var data = await api.get("/api/auth/me");
-        if (!cancelled) {
-          setUser(data.user);
+  // On first load: if a login is saved, ask the server who it belongs to.
+  useEffect(
+    function () {
+      var stopped = false;
+
+      async function checkSavedLogin() {
+        if (!getToken()) {
+          setStatus("ready");
+          return;
         }
-      } catch (err) {
-        // 401 already cleared the token. Other errors (server asleep) leave it alone.
-      }
-      if (!cancelled) {
-        setLoading(false);
-      }
-    }
 
-    checkSavedLogin();
+        setStatus("checking");
+        var startedAt = Date.now();
 
-    return function () {
-      cancelled = true;
-    };
-  }, []);
+        while (!stopped) {
+          try {
+            var data = await api.get("/api/auth/me");
+            if (!stopped) {
+              setUser(data.user);
+              setStatus("ready");
+            }
+            return;
+          } catch (err) {
+            if (stopped) {
+              return;
+            }
+            // 401 = the login is over (api.js already cleared it), 403 = this account may not log in
+            if (err.status === 401 || err.status === 403) {
+              clearToken();
+              setStatus("ready");
+              return;
+            }
+            // Anything else means the server is asleep or unreachable. The login may still be good, so keep it.
+            if (!navigator.onLine || Date.now() - startedAt > KEEP_TRYING_MS) {
+              setStatus("offline");
+              return;
+            }
+          }
+          await wait(PAUSE_MS);
+        }
+      }
+
+      checkSavedLogin();
+
+      return function () {
+        stopped = true;
+      };
+    },
+    [attempt]
+  );
 
   // api.js fires this event when any request comes back 401 with a token.
   useEffect(function () {
@@ -66,9 +107,28 @@ export function AuthProvider(props) {
     };
   }, []);
 
+  // The browser tells us when another tab logs in or out. Then this tab starts fresh too,
+  // so two tabs never show two different people.
+  useEffect(function () {
+    function onOtherTab(event) {
+      if (event.key === TOKEN_KEY && event.oldValue !== event.newValue) {
+        window.location.reload();
+      }
+    }
+    window.addEventListener("storage", onOtherTab);
+    return function () {
+      window.removeEventListener("storage", onOtherTab);
+    };
+  }, []);
+
+  function retry() {
+    setAttempt(attempt + 1);
+  }
+
   function saveLogin(token, newUser) {
     setToken(token);
     setUser(newUser);
+    setStatus("ready");
     setSessionEnded(false);
   }
 
@@ -79,11 +139,7 @@ export function AuthProvider(props) {
   }
 
   async function logoutEverywhere() {
-    try {
-      await api.post("/api/auth/logout-all");
-    } catch (err) {
-      // even if the call fails, this device is still logged out below
-    }
+    await api.post("/api/auth/logout-all");
     logout();
   }
 
@@ -93,7 +149,9 @@ export function AuthProvider(props) {
 
   var value = {
     user: user,
-    loading: loading,
+    loading: status === "checking",
+    offline: status === "offline",
+    retry: retry,
     sessionEnded: sessionEnded,
     saveLogin: saveLogin,
     logout: logout,

@@ -1,7 +1,7 @@
 {
   "name": "Eleventh Hour",
   "short_name": "11th Hour",
-  "description": "Placement and internship mails from the batch list, sorted by what closes first.",
+  "description": "Your placement mails, sorted by what closes first.",
   "start_url": "/app/feed",
   "scope": "/",
   "display": "standalone",

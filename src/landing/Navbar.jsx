@@ -7,7 +7,7 @@ import { useAuth } from "@/context/AuthContext.jsx";
 var LINKS = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#features", label: "What you get" },
-  { href: "#faq", label: "FAQ" },
+  { href: "#faq", label: "Questions" },
 ];
 
 export default function Navbar() {

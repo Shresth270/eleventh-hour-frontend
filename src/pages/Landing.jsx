@@ -7,8 +7,10 @@ import StatsLine from "@/landing/StatsLine.jsx";
 import Faq from "@/landing/Faq.jsx";
 import FinalCta from "@/landing/FinalCta.jsx";
 import Footer from "@/landing/Footer.jsx";
+import usePageTitle from "@/lib/usePageTitle.js";
 
 export default function Landing() {
+  usePageTitle("");
   return (
     <div className="relative isolate">
       {/* h-lvh keeps the canvas the same size when a phone's address bar slides in and out */}

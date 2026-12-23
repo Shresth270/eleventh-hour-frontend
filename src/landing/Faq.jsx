@@ -5,19 +5,19 @@ import { Plus } from "lucide-react";
 var QUESTIONS = [
   {
     q: "Who can sign up?",
-    a: "Any VIT student with an @vitstudent.ac.in email address. We send a 6-digit code to that address to confirm it is yours.",
+    a: "Any VIT student with an @vitstudent.ac.in email. We send a 6-digit code to that email. You type the code here, and then we know it's really you.",
   },
   {
-    q: "Where do the drives come from?",
-    a: "From the placement and internship mails sent to the batch mailing list. We never read your own inbox, and private mails such as one-time passwords are discarded as soon as they arrive.",
+    q: "Where do the cards come from?",
+    a: "From the placement mails your college sends to the whole batch. We never open your inbox. If a private mail comes in, like one with a password, we don't keep it.",
   },
   {
-    q: "Can it get something wrong?",
-    a: "Yes. Every drive has the original mail's subject and date on its page, so check the source before you apply. When the system is not sure about a mail, a person reviews it before it reaches the feed.",
+    q: "Can it make mistakes?",
+    a: "Yes, sometimes. So every card tells you which mail it came from. Read that mail before you apply. When we are not sure about a card, a person checks it before you see it.",
   },
   {
-    q: "What do you store about me?",
-    a: "Your name, email, a hashed password, and the profile details and tracker notes you add yourself.",
+    q: "What do you keep about me?",
+    a: "Your name, your email, and the things you add yourself, like your CGPA and your notes. Your password is scrambled before we save it, so nobody can read it.",
   },
   {
     q: "Is it free?",
@@ -25,7 +25,7 @@ var QUESTIONS = [
   },
   {
     q: "Is there an app?",
-    a: "It is a web app that you can add to your phone's home screen from the browser, so it opens like an app.",
+    a: "Not in the app store. But you can add this site to your phone's home screen, and then it opens like an app.",
   },
 ];
 
@@ -108,7 +108,7 @@ export default function Faq() {
   return (
     <section id="faq" className="mx-auto max-w-6xl px-5 pb-24">
       <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-        <h2 className="font-display text-3xl font-semibold sm:text-4xl">Questions students ask first</h2>
+        <h2 className="font-display text-3xl font-semibold sm:text-4xl">Questions you may have</h2>
         <div>{items}</div>
       </div>
     </section>
