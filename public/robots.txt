@@ -1,0 +1,4 @@
+# Search engines may show the front page. The pages behind the login are not for them.
+User-agent: *
+Allow: /
+Disallow: /app/

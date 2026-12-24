@@ -6,7 +6,7 @@ import FactChips from "./FactChips.jsx";
 import LetterTile from "./LetterTile.jsx";
 import WhenChip from "./WhenChip.jsx";
 import { cardFacts, companyName, kindWords, momentLine, nextMoment, trackWords } from "@/lib/drives.js";
-import { showAgo, toTime } from "@/lib/dates.js";
+import { mailCame } from "@/lib/dates.js";
 
 // One card in the feed.
 //   item             from the server
@@ -27,10 +27,10 @@ export default function DriveCard(props) {
       </p>
     );
   }
-  if (props.showMailDate) {
+  if (props.showMailDate && item.postedAt) {
     lines.push(
       <p key="mail" className="text-sm text-muted">
-        Mail came {showAgo(toTime(item.postedAt), props.now)}
+        {mailCame(item.postedAt, props.now)}
       </p>
     );
   }

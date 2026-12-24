@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronsUpDown, LogOut, MonitorSmartphone } from "lucide-react";
+import { ChevronsUpDown, Download, LogOut, MonitorSmartphone } from "lucide-react";
 import { useAuth } from "@/context/AuthContext.jsx";
 import { useToast } from "@/context/ToastContext.jsx";
 import MiniClock from "@/components/ui/MiniClock.jsx";
+import { installApp } from "@/lib/phoneApp.js";
+import useInstall from "@/lib/useInstall.js";
 
-// Your name, with a small menu to log out here or on every device.
+// Your name, with a small menu: install the app (when the browser can do that), and log out here or everywhere.
 //   wide   true = shows your name and opens upward (the sidebar), otherwise only your first letter
 //          and it opens downward (the top bar on phones)
 
@@ -18,6 +20,7 @@ export default function AccountMenu(props) {
   var auth = useAuth();
   var navigate = useNavigate();
   var showToast = useToast();
+  var canInstall = useInstall();
   var boxRef = useRef(null);
   var buttonRef = useRef(null);
 
@@ -68,6 +71,11 @@ export default function AccountMenu(props) {
     setOpen(!open);
   }
 
+  function handleInstall() {
+    setOpen(false);
+    installApp();
+  }
+
   function handleLogout() {
     auth.logout();
     navigate("/", { replace: true });
@@ -93,6 +101,16 @@ export default function AccountMenu(props) {
     everywhereIcon = <MiniClock size={18} />;
   }
 
+  var installButton = null;
+  if (canInstall) {
+    installButton = (
+      <button type="button" onClick={handleInstall} className={ITEM}>
+        <Download size={18} className="shrink-0 text-muted" aria-hidden="true" />
+        Install the app
+      </button>
+    );
+  }
+
   var place = "top-full right-0 mt-2 w-64 origin-top-right";
   if (props.wide) {
     place = "bottom-full left-0 mb-2 w-full min-w-60 origin-bottom-left";
@@ -114,6 +132,7 @@ export default function AccountMenu(props) {
           <p className="truncate text-xs text-muted">{email}</p>
         </div>
         <div className="border-t border-line pt-2">
+          {installButton}
           <button type="button" onClick={handleLogout} className={ITEM}>
             <LogOut size={18} className="shrink-0 text-muted" aria-hidden="true" />
             Log out

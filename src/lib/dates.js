@@ -61,9 +61,10 @@ export function showTime(time) {
   return hours + ":" + minutes + " " + half;
 }
 
-// "Thu 24 Dec, 11:59 PM", or only the day when the mail gave no time
-export function showDayAndTime(time) {
-  if (hasNoTime(time)) {
+// "Thu 24 Dec, 11:59 PM", or only the day when the mail gave no time.
+//   exact   true = always show the time (for times you picked yourself, midnight is a real time)
+export function showDayAndTime(time, exact) {
+  if (hasNoTime(time) && !exact) {
     return showDay(time);
   }
   return showDay(time) + ", " + showTime(time);
@@ -89,4 +90,52 @@ export function showAgo(time, now) {
     return days + " days ago";
   }
   return "on " + showDay(time);
+}
+
+// "Mail came yesterday". Empty when we don't know (the mail was deleted).
+export function mailCame(value, now) {
+  var time = toTime(value);
+  if (time === 0) {
+    return "";
+  }
+  return "Mail came " + showAgo(time, now);
+}
+
+// ---------- times you pick yourself ----------
+
+function twoDigits(number) {
+  if (number < 10) {
+    return "0" + number;
+  }
+  return String(number);
+}
+
+// For <input type="datetime-local">, which wants "2026-12-24T09:00"
+export function toIndiaInput(time) {
+  var date = onIndiaClock(time);
+  return (
+    date.getUTCFullYear() +
+    "-" +
+    twoDigits(date.getUTCMonth() + 1) +
+    "-" +
+    twoDigits(date.getUTCDate()) +
+    "T" +
+    twoDigits(date.getUTCHours()) +
+    ":" +
+    twoDigits(date.getUTCMinutes())
+  );
+}
+
+// And back: "2026-12-24T09:00" on an Indian clock -> milliseconds. Empty or broken -> 0.
+export function fromIndiaInput(text) {
+  if (!text) {
+    return 0;
+  }
+  return toTime(text.slice(0, 16) + ":00+05:30");
+}
+
+// Tomorrow at 9 in the morning: tomorrowAt(9, now)
+export function tomorrowAt(hour, now) {
+  var today = Math.floor((now + INDIA_AHEAD) / DAY);
+  return (today + 1) * DAY + hour * HOUR - INDIA_AHEAD;
 }

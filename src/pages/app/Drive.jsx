@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Pencil } from "lucide-react";
 import { api } from "@/lib/api.js";
+import { useAuth } from "@/context/AuthContext.jsx";
 import { useFeedCache } from "@/context/FeedCacheContext.jsx";
+import { useToast } from "@/context/ToastContext.jsx";
+import { useTracker } from "@/context/TrackerContext.jsx";
 import Button from "@/components/ui/Button.jsx";
+import Notice from "@/components/ui/Notice.jsx";
 import TrackButton from "@/components/ui/TrackButton.jsx";
 import FeedMessage from "@/components/feed/FeedMessage.jsx";
 import LetterTile from "@/components/feed/LetterTile.jsx";
@@ -13,8 +17,13 @@ import CanYouApply from "@/components/drive/CanYouApply.jsx";
 import DriveFacts from "@/components/drive/DriveFacts.jsx";
 import SourceMail from "@/components/drive/SourceMail.jsx";
 import Timeline from "@/components/drive/Timeline.jsx";
+import WhoIsOnIt from "@/components/drive/WhoIsOnIt.jsx";
+import TrackingEditor from "@/components/tracker/TrackingEditor.jsx";
 import { closeCard } from "@/lib/cardMorph.js";
+import { celebrate } from "@/lib/confetti.js";
 import { companyName, isOpen, kindWords, nextMoment, safeLink, siteName, trackWords } from "@/lib/drives.js";
+import { hasList } from "@/lib/lists.js";
+import { saveTracking } from "@/lib/tracking.js";
 import useNow from "@/lib/useNow.js";
 import usePageTitle from "@/lib/usePageTitle.js";
 import useTrack from "@/lib/useTrack.js";
@@ -23,11 +32,14 @@ import useTrack from "@/lib/useTrack.js";
 // and the card grows into it. The rest comes from the server a moment later.
 
 // The button to the company's form
+//   item, now
+//   onApply()   the form of an open card was opened
 function ApplyButton(props) {
   var item = props.item;
   var link = safeLink(item.applyLink);
   var open = isOpen(item, props.now);
   var blocked = item.myEligibility && item.myEligibility.status === "not_eligible";
+  var applied = item.myTracking && item.myTracking.status !== "saved";
 
   if (link === "") {
     if (!open) {
@@ -38,15 +50,21 @@ function ApplyButton(props) {
 
   var text = "Open the link";
   var variant = "outline";
-  if (open && !blocked) {
+  if (open && !blocked && !applied) {
     text = "Apply now";
     variant = "primary";
   } else if (item.kind === "registration") {
     text = "Open the form";
   }
 
+  function handleClick() {
+    if (open) {
+      props.onApply();
+    }
+  }
+
   return (
-    <Button href={link} newTab={true} size="lg" variant={variant} className="max-sm:px-4">
+    <Button href={link} newTab={true} onClick={handleClick} size="lg" variant={variant} className="max-sm:px-4">
       {text}
       <ArrowUpRight size={18} aria-hidden="true" />
     </Button>
@@ -77,7 +95,10 @@ function LoadingBoxes() {
 
 function DrivePage(props) {
   var id = props.id;
+  var auth = useAuth();
   var cache = useFeedCache();
+  var tracker = useTracker();
+  var showToast = useToast();
   var navigate = useNavigate();
   var location = useLocation();
   var now = useNow(true, 30 * 1000);
@@ -109,6 +130,11 @@ function DrivePage(props) {
   // True once "Track" was pressed here, so a slow answer from the server can't undo it on the screen
   var touchedRef = useRef(false);
 
+  // After opening the form we ask: did you fill it in?
+  var askState = useState(false);
+  var askApplied = askState[0];
+  var setAskApplied = askState[1];
+
   var title = "Card";
   if (item) {
     title = companyName(item);
@@ -118,9 +144,12 @@ function DrivePage(props) {
   useEffect(
     function () {
       var stopped = false;
+      var quiet = status === "ready"; // the card is on the screen already, so load it again without a word
 
       async function load() {
-        setStatus("loading");
+        if (!quiet) {
+          setStatus("loading");
+        }
         try {
           var data = await api.get("/api/opportunities/" + id);
           if (stopped) {
@@ -140,7 +169,7 @@ function DrivePage(props) {
           }
           if (err.status === 404 || err.status === 400) {
             setStatus("missing");
-          } else {
+          } else if (!quiet) {
             setError(err.message);
             setStatus("error");
           }
@@ -152,7 +181,7 @@ function DrivePage(props) {
         stopped = true;
       };
     },
-    [attempt]
+    [attempt, cache.version]
   );
 
   // Moves the keyboard and screen readers to the new page's title
@@ -173,6 +202,59 @@ function DrivePage(props) {
 
   function handleTrack() {
     toggleTrack(item);
+  }
+
+  // Changes the step, the reminder or the notes of this card. Gives back true when it was saved.
+  async function changeTracking(changes) {
+    var before = item.myTracking;
+    touchedRef.current = true;
+    setTracking(changes);
+    if (changes.status === "offered") {
+      celebrate(null);
+      showToast("You got an offer! Well done.");
+    }
+    var ok = await tracker.change(Object.assign({ opportunityId: id }, before), changes);
+    if (!ok) {
+      setTracking(before);
+    }
+    return ok;
+  }
+
+  function setTracking(changes) {
+    setItem(function (current) {
+      return Object.assign({}, current, { myTracking: Object.assign({}, current.myTracking, changes) });
+    });
+  }
+
+  function handleApply() {
+    if (!item.myTracking || item.myTracking.status === "saved") {
+      setAskApplied(true);
+    }
+  }
+
+  // "Yes, I did": the card moves to Applied, and is tracked first if it was not yet
+  async function handleApplied() {
+    setAskApplied(false);
+    var ok = true;
+    if (item.myTracking) {
+      ok = await changeTracking({ status: "applied" });
+    } else {
+      try {
+        var saved = await saveTracking(id, "applied");
+        changeCard(id, { myTracking: saved });
+        tracker.touch();
+      } catch (err) {
+        ok = false;
+        showToast(err.message);
+      }
+    }
+    if (ok) {
+      showToast("Good! It is in your tracker, under Applied.");
+    }
+  }
+
+  function handleNotYet() {
+    setAskApplied(false);
   }
 
   function handleBack() {
@@ -197,6 +279,22 @@ function DrivePage(props) {
       Back to the feed
     </button>
   );
+
+  // Admins can fix a card right from here
+  var fixButton = null;
+  if (item && auth.user && auth.user.role === "admin") {
+    fixButton = (
+      <Button
+        to={"/app/admin/cards/" + id}
+        state={{ backTo: "/app/feed/" + id, backWords: "Back to the card" }}
+        variant="outline"
+        size="sm"
+      >
+        <Pencil size={15} aria-hidden="true" />
+        Fix this card
+      </Button>
+    );
+  }
 
   if (status === "missing") {
     return (
@@ -228,6 +326,23 @@ function DrivePage(props) {
       role = <p className="mt-2 max-w-xl leading-relaxed">{item.role}</p>;
     }
 
+    var question = null;
+    if (askApplied) {
+      question = (
+        <Notice className="mt-5">
+          <p className="font-medium">Did you fill in the form?</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <Button size="sm" onClick={handleApplied}>
+              Yes, I applied
+            </Button>
+            <Button size="sm" variant="ghost" onClick={handleNotYet}>
+              Not yet
+            </Button>
+          </div>
+        </Notice>
+      );
+    }
+
     top = (
       <div id="drive-top">
         <section data-morph="box" className="rounded-3xl border border-line bg-panel p-5 shadow-card sm:p-7">
@@ -250,7 +365,7 @@ function DrivePage(props) {
             {when}
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <ApplyButton item={item} now={now} />
+            <ApplyButton item={item} now={now} onApply={handleApply} />
             <TrackButton
               big={true}
               ask={true}
@@ -261,6 +376,7 @@ function DrivePage(props) {
             />
             <LinkNote item={item} now={now} />
           </div>
+          {question}
         </section>
       </div>
     );
@@ -284,6 +400,37 @@ function DrivePage(props) {
     if (item.sourceMail && item.sourceMail.attachments) {
       attachments = item.sourceMail.attachments;
     }
+
+    // A registration: can I apply? A test, an interview or a result: who is on the list? News: neither.
+    var who = null;
+    var files = [];
+    if (hasList(item)) {
+      who = <WhoIsOnIt item={item} attachments={attachments} />;
+      if (item.list) {
+        files = item.list.files;
+      }
+    } else if (item.kind === "registration") {
+      who = <CanYouApply item={item} attachments={attachments} now={now} />;
+    }
+
+    // For a test or an interview, the place comes first. For the others, the list or the rules come first.
+    var facts = <DriveFacts item={item} />;
+    var factsAbove = null;
+    if (item.kind === "test" || item.kind === "interview") {
+      factsAbove = facts;
+      facts = null;
+    }
+
+    // Only for cards in your tracker (and once the server gave us the entry's id)
+    var mine = null;
+    if (item.myTracking && item.myTracking._id !== "") {
+      mine = (
+        <section className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+          <h2 className="mb-5 font-display text-lg font-semibold">In your tracker</h2>
+          <TrackingEditor entry={item.myTracking} item={item} onChange={changeTracking} />
+        </section>
+      );
+    }
     rest = (
       <motion.div
         initial={{ opacity: 0 }}
@@ -292,12 +439,14 @@ function DrivePage(props) {
         className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start"
       >
         <div className="flex min-w-0 flex-col gap-5">
-          <CanYouApply item={item} attachments={attachments} now={now} />
-          <DriveFacts item={item} />
+          {factsAbove}
+          {who}
+          {mine}
+          {facts}
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <Timeline item={item} related={related} now={now} />
-          <SourceMail mail={item.sourceMail} description={item.description} />
+          <SourceMail mail={item.sourceMail} description={item.description} kind={item.kind} files={files} />
         </div>
       </motion.div>
     );
@@ -305,7 +454,10 @@ function DrivePage(props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>{back}</div>
+      <div className="flex min-h-9 items-center justify-between gap-3">
+        {back}
+        {fixButton}
+      </div>
       {top}
       {rest}
     </div>

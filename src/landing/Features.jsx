@@ -206,7 +206,7 @@ export default function Features() {
     rows.push(
       <div
         key={row.title}
-        className="grid gap-4 border-t border-line py-8 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-10"
+        className="grid grid-cols-1 gap-4 border-t border-line py-8 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-10"
       >
         <h3 className="font-display text-xl font-semibold sm:text-2xl">{row.title}</h3>
         <p className="max-w-md leading-relaxed text-muted">{row.text}</p>

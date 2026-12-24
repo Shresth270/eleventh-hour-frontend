@@ -2,10 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 
 // Search as you type. It waits until you pause for a moment, so the server isn't asked for every letter.
+// The "/" key jumps into the box from anywhere on the page.
 //   value          the search text in use
 //   onSearch(text)
+//   label          what the empty box says (default "Search a company or job")
 
 var PAUSE_MS = 350;
+
+// Is someone writing somewhere right now, or is a panel open? Then "/" is just a letter.
+function isTyping() {
+  var element = document.activeElement;
+  if (element && (element.tagName === "INPUT" || element.tagName === "TEXTAREA" || element.tagName === "SELECT")) {
+    return true;
+  }
+  return document.querySelector("dialog[open]") !== null;
+}
 
 export default function SearchBox(props) {
   var inputRef = useRef(null);
@@ -41,6 +52,19 @@ export default function SearchBox(props) {
     [props.value]
   );
 
+  useEffect(function () {
+    function onKeyDown(event) {
+      if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !isTyping()) {
+        event.preventDefault();
+        inputRef.current.focus();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return function () {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
   function handleChange(event) {
     setText(event.target.value);
   }
@@ -57,9 +81,19 @@ export default function SearchBox(props) {
     inputRef.current.focus();
   }
 
-  var clearButton = null;
+  var label = props.label || "Search a company or job";
+
+  // At the right end: a button to empty the box, or a hint about the "/" key (only where there is a real keyboard)
+  var side = (
+    <kbd
+      aria-hidden="true"
+      className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-line px-1.5 py-1 font-sans text-[0.6875rem] leading-none text-muted sm:pointer-fine:block"
+    >
+      /
+    </kbd>
+  );
   if (text !== "") {
-    clearButton = (
+    side = (
       <button
         type="button"
         onClick={handleClear}
@@ -81,13 +115,13 @@ export default function SearchBox(props) {
         value={text}
         onChange={handleChange}
         maxLength={50}
-        placeholder="Search a company or job"
-        aria-label="Search a company or job"
+        placeholder={label}
+        aria-label={label}
         autoComplete="off"
         spellCheck={false}
         className="h-11 w-full rounded-xl border border-line bg-panel pr-11 pl-10 text-base transition-[border-color,box-shadow] duration-150 placeholder:text-muted focus:border-signal-text focus:ring-4 focus:ring-signal/20 focus:outline-none sm:text-sm"
       />
-      {clearButton}
+      {side}
     </form>
   );
 }

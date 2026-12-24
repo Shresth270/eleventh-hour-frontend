@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Plus } from "lucide-react";
+import { MAIL_DAYS, SHOW_AI_ON_LANDING } from "@/config.js";
+
+var KEEP =
+  "Your name, your email, and the things you add yourself, like your CGPA and your notes. Your password is scrambled before we save it, so nobody can read it.";
+if (SHOW_AI_ON_LANDING) {
+  KEEP =
+    KEEP +
+    " When you use the chat, an AI company gets your question, your marks and your tracker to answer you, but not your name or register number.";
+}
 
 var QUESTIONS = [
   {
@@ -9,7 +18,10 @@ var QUESTIONS = [
   },
   {
     q: "Where do the cards come from?",
-    a: "From the placement mails your college sends to the whole batch. We never open your inbox. If a private mail comes in, like one with a password, we don't keep it.",
+    a:
+      "From the placement mails your college sends to the whole batch. New cards come from the mails of the last " +
+      MAIL_DAYS +
+      " days, and older cards stay. We never open your inbox. If a private mail comes in, like one with a password, we don't keep it.",
   },
   {
     q: "Can it make mistakes?",
@@ -17,7 +29,7 @@ var QUESTIONS = [
   },
   {
     q: "What do you keep about me?",
-    a: "Your name, your email, and the things you add yourself, like your CGPA and your notes. Your password is scrambled before we save it, so nobody can read it.",
+    a: KEEP,
   },
   {
     q: "Is it free?",
@@ -25,7 +37,7 @@ var QUESTIONS = [
   },
   {
     q: "Is there an app?",
-    a: "Not in the app store. But you can add this site to your phone's home screen, and then it opens like an app.",
+    a: "Not in the app store. But you can put this site on your phone. Log in, press your letter at the top, then press \"Install the app\". On an iPhone, press Share, then \"Add to Home Screen\". It even shows your last cards when you have no internet.",
   },
 ];
 

@@ -12,6 +12,7 @@ export var KIND_CHOICES = [
   { value: "", label: "All mails" },
   { value: "registration", label: "Registrations" },
   { value: "test", label: "Tests" },
+  { value: "interview", label: "Interviews" },
   { value: "shortlist", label: "Shortlists" },
   { value: "result", label: "Results" },
   { value: "info", label: "News" },

@@ -6,6 +6,7 @@ import RevealText from "./RevealText.jsx";
 import MailPaper from "./MailPaper.jsx";
 import SampleCard from "./SampleCard.jsx";
 import { SAMPLE_CARDS } from "./sampleData.js";
+import { useAuth } from "@/context/AuthContext.jsx";
 
 // The hero plays one sequence, once:
 //   headline words rise -> the mail appears -> its details get highlighted one by one
@@ -34,7 +35,7 @@ function HeroStage() {
       <motion.div
         className="absolute top-2 -right-3 z-0 w-[48%] sm:-right-8"
         initial={false}
-        animate={{ opacity: go ? 0.75 : 0 }}
+        animate={{ opacity: go ? 0.92 : 0 }}
         transition={{ duration: 0.8, delay: go ? ghostDelay : 0 }}
       >
         <div className="animate-float" style={{ animationDelay: "-2s" }}>
@@ -45,7 +46,7 @@ function HeroStage() {
       <motion.div
         className="absolute bottom-3 -left-3 z-0 w-[50%] sm:-left-8"
         initial={false}
-        animate={{ opacity: go ? 0.75 : 0 }}
+        animate={{ opacity: go ? 0.92 : 0 }}
         transition={{ duration: 0.8, delay: go ? ghostDelay + 0.2 : 0 }}
       >
         <div className="animate-float" style={{ animationDelay: "-5s" }}>
@@ -77,6 +78,42 @@ function HeroStage() {
 }
 
 export default function Hero() {
+  var auth = useAuth();
+
+  // Nobody needs a new account when they already have one
+  var mainButton = (
+    <Button to="/signup" size="lg">
+      Create free account
+    </Button>
+  );
+  if (auth.visitor === "inside") {
+    mainButton = (
+      <Button to="/app/feed" size="lg">
+        Open the app
+      </Button>
+    );
+  } else if (auth.visitor === "member") {
+    mainButton = (
+      <Button to="/login" size="lg">
+        Log in
+      </Button>
+    );
+  }
+
+  var emailHint = null;
+  if (auth.visitor === "new") {
+    emailHint = (
+      <motion.p
+        className="mt-4 text-sm text-muted"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 1.2 }}
+      >
+        Sign up with your @vitstudent.ac.in email.
+      </motion.p>
+    );
+  }
+
   return (
     <section className="relative isolate overflow-hidden">
       {/* two slow glows behind the hero (the moving grid is LiveBackground on the Landing page) */}
@@ -117,23 +154,14 @@ export default function Hero() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 1.1 }}
           >
-            <Button to="/signup" size="lg">
-              Create free account
-            </Button>
+            {mainButton}
             <Button href="#how-it-works" variant="outline" size="lg">
               See how it works
               <ArrowDown size={16} aria-hidden="true" />
             </Button>
           </motion.div>
 
-          <motion.p
-            className="mt-4 text-sm text-muted"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 1.2 }}
-          >
-            Sign up with your @vitstudent.ac.in email.
-          </motion.p>
+          {emailHint}
         </div>
 
         <HeroStage />

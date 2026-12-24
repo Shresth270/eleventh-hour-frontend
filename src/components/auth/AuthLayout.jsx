@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import { motion } from "motion/react";
 import LiveBackground from "@/components/ui/LiveBackground.jsx";
 import Logo from "@/components/ui/Logo.jsx";
 import ThemeToggle from "@/components/ui/ThemeToggle.jsx";
+import { appPages, loadEarly } from "@/lib/latePages.js";
 import PassCard from "./PassCard.jsx";
 
 // The page around the login, signup and "forgot password" forms:
@@ -10,6 +12,12 @@ import PassCard from "./PassCard.jsx";
 //   step   the name of the current step. When it changes, the new step slides in.
 export default function AuthLayout(props) {
   var pass = props.pass;
+
+  // The feed comes next, so fetch it while you type
+  useEffect(function () {
+    loadEarly([appPages]);
+  }, []);
+
   return (
     <div className="relative isolate flex min-h-svh flex-col">
       <LiveBackground className="fixed inset-x-0 top-0 -z-10 h-lvh w-full" />

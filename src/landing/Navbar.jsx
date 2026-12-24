@@ -43,10 +43,16 @@ export default function Navbar() {
   }
 
   var actions;
-  if (auth.user) {
+  if (auth.visitor === "inside") {
     actions = (
       <Button to="/app/feed" size="sm">
         Open the app
+      </Button>
+    );
+  } else if (auth.visitor === "member") {
+    actions = (
+      <Button to="/login" size="sm">
+        Log in
       </Button>
     );
   } else {

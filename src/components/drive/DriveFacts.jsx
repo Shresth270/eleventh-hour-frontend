@@ -1,3 +1,6 @@
+import { ArrowUpRight } from "lucide-react";
+import { safeLink } from "@/lib/drives.js";
+
 // Everything the mail said, as a small table: pay, place, who it is for.
 //   item
 
@@ -23,10 +26,27 @@ export default function DriveFacts(props) {
   addRow(rows, "Stipend", item.stipend);
 
   var placeLabel = "Place";
-  if (item.kind === "test") {
+  if (item.kind === "test" || item.kind === "interview") {
     placeLabel = "Where";
   }
   addRow(rows, placeLabel, item.location);
+
+  var map = safeLink(item.mapLink);
+  if (map !== "") {
+    addRow(
+      rows,
+      "Map",
+      <a
+        href={map}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 font-medium text-signal-text underline-offset-4 hover:underline"
+      >
+        Open the map
+        <ArrowUpRight size={15} aria-hidden="true" />
+      </a>
+    );
+  }
 
   if (rules.branches && rules.branches.length > 0) {
     var branches = rules.branches.join(", ");

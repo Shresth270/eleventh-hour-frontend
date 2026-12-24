@@ -4,7 +4,7 @@ import Chip from "@/components/ui/Chip.jsx";
 import MailPaper from "./MailPaper.jsx";
 import SampleCard from "./SampleCard.jsx";
 import { SAMPLE_CARDS, SAMPLE_MAIL } from "./sampleData.js";
-import { SHOW_AI_ON_LANDING } from "@/config.js";
+import { MAIL_DAYS, SHOW_AI_ON_LANDING } from "@/config.js";
 
 // "How it works": the page sticks in place while you scroll, and the picture on the right
 // moves through three steps: the mail -> the important bits -> your cards.
@@ -21,7 +21,10 @@ FIND_TEXT = FIND_TEXT + "If we are not sure, a person checks it first.";
 var STEPS = [
   {
     title: "A mail comes in",
-    text: "Your college sends lots of mails about jobs and internships. Every 15 minutes, we look for new ones.",
+    text:
+      "Your college sends lots of mails about jobs and internships. Every 15 minutes, we look through the mails of the last " +
+      MAIL_DAYS +
+      " days for new ones.",
   },
   {
     title: "We find the important bits",
@@ -147,14 +150,21 @@ export default function Story() {
   var stepElements = [];
   for (var i = 0; i < STEPS.length; i++) {
     var isActive = i === active;
+
+    // The step you are at has a bright title. The others stay grey, but easy to read.
+    var place = "hidden lg:block";
+    var titleColour = "text-muted";
+    var numberColour = "text-muted";
+    if (isActive) {
+      place = "block";
+      titleColour = "text-text";
+      numberColour = "text-signal-text";
+    }
+
     stepElements.push(
-      <li
-        key={i}
-        className={(isActive ? "block" : "hidden lg:block") + " transition-opacity duration-300 " + (isActive ? "opacity-100" : "opacity-40")}
-        aria-current={isActive ? "step" : undefined}
-      >
-        <h3 className="font-display text-xl font-semibold sm:text-2xl">
-          <span className="mr-2.5 text-signal-text">{i + 1}</span>
+      <li key={i} className={place} aria-current={isActive ? "step" : undefined}>
+        <h3 className={"font-display text-xl font-semibold transition-colors duration-300 sm:text-2xl " + titleColour}>
+          <span className={"mr-2.5 transition-colors duration-300 " + numberColour}>{i + 1}</span>
           {STEPS[i].title}
         </h3>
         <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-muted sm:text-base">{STEPS[i].text}</p>

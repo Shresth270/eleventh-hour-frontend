@@ -1,12 +1,19 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { api, getToken, setToken, clearToken, AUTH_EXPIRED_EVENT, TOKEN_KEY } from "@/lib/api.js";
+import { forgetAnswers, keepAnswer } from "@/lib/savedAnswers.js";
+import { isKnownDevice, rememberDevice } from "@/lib/knownDevice.js";
 
 // Holds "who is logged in" for the whole app.
 // Read it in any component with: var auth = useAuth();
 //   auth.user          the logged-in user, or null
 //   auth.loading       true while the saved login is being checked at start-up
 //   auth.offline       true when a login is saved but the server does not answer
+//   auth.visitor       who looks at the main page. It decides which buttons are there:
+//                        "inside"  logged in, or a saved login that is still being checked
+//                        "member"  has logged in on this device before, but is logged out now
+//                        "new"     everybody else
 //   auth.retry()       check the saved login again (the "Try again" button)
+//   auth.refresh()     ask the server for the user again, without a loading screen
 //   auth.sessionEnded  true when the server says the saved login is over (shown on the login page)
 //   auth.saveLogin(token, user)   call after login, verify-email or reset-password succeeds
 //   auth.logout()                 forget the login on this device
@@ -55,6 +62,7 @@ export function AuthProvider(props) {
           return;
         }
 
+        rememberDevice(); // a saved login means: there is an account
         setStatus("checking");
         var startedAt = Date.now();
 
@@ -73,6 +81,7 @@ export function AuthProvider(props) {
             // 401 = the login is over (api.js already cleared it), 403 = this account may not log in
             if (err.status === 401 || err.status === 403) {
               clearToken();
+              forgetAnswers();
               setStatus("ready");
               return;
             }
@@ -98,6 +107,7 @@ export function AuthProvider(props) {
   // api.js fires this event when any request comes back 401 with a token.
   useEffect(function () {
     function onExpired() {
+      forgetAnswers();
       setUser(null);
       setSessionEnded(true);
     }
@@ -125,15 +135,27 @@ export function AuthProvider(props) {
     setAttempt(attempt + 1);
   }
 
+  async function refresh() {
+    try {
+      var data = await api.get("/api/auth/me");
+      setUser(data.user);
+    } catch (err) {
+      // 401 is handled by the event above. Anything else: keep what we have.
+    }
+  }
+
   function saveLogin(token, newUser) {
+    forgetAnswers(); // someone else may have used this device before
     setToken(token);
-    setUser(newUser);
+    rememberDevice();
+    updateUser(newUser);
     setStatus("ready");
     setSessionEnded(false);
   }
 
   function logout() {
     clearToken();
+    forgetAnswers();
     setUser(null);
     setSessionEnded(false);
   }
@@ -143,15 +165,26 @@ export function AuthProvider(props) {
     logout();
   }
 
+  // The user as the server just sent it. The saved answer has to know about it too.
   function updateUser(newUser) {
     setUser(newUser);
+    keepAnswer("/api/auth/me", { user: newUser });
+  }
+
+  var visitor = "new";
+  if (user || getToken()) {
+    visitor = "inside";
+  } else if (isKnownDevice()) {
+    visitor = "member";
   }
 
   var value = {
     user: user,
     loading: status === "checking",
     offline: status === "offline",
+    visitor: visitor,
     retry: retry,
+    refresh: refresh,
     sessionEnded: sessionEnded,
     saveLogin: saveLogin,
     logout: logout,

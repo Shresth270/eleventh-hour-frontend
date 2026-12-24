@@ -7,6 +7,7 @@ import MiniClock from "./MiniClock.jsx";
 //   busy:    true = shows a small turning clock and can't be pressed again
 // Give it "to" to render a link, or "href" for an in-page anchor, otherwise it is a <button>.
 //   newTab:  true = the "href" opens in a new tab (for links to other websites)
+//   autoFocus: true = the keyboard starts here when the button appears
 
 var BASE =
   "inline-flex items-center justify-center gap-2 rounded-xl font-medium whitespace-nowrap " +
@@ -45,7 +46,7 @@ export default function Button(props) {
       rel = "noopener noreferrer";
     }
     return (
-      <a href={props.href} target={target} rel={rel} className={className}>
+      <a href={props.href} target={target} rel={rel} onClick={props.onClick} className={className}>
         {props.children}
       </a>
     );
@@ -63,6 +64,7 @@ export default function Button(props) {
       type={props.type || "button"}
       onClick={props.onClick}
       disabled={props.disabled || props.busy}
+      autoFocus={props.autoFocus}
       aria-busy={props.busy || undefined}
       className={className}
     >

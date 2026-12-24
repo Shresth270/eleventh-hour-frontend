@@ -1,9 +1,14 @@
 import { API_URL } from "@/config.js";
+import { canKeep, keepAnswer, readAnswer, readNote, setNote } from "@/lib/savedAnswers.js";
+import { isAwake, serverAnswered } from "@/lib/wakeServer.js";
 
 export var TOKEN_KEY = "pt_token";
 
 // The free server can take up to a minute to wake up, so we wait a bit longer than that
 var MAX_WAIT_MS = 90 * 1000;
+
+// But when we still have the last answer on this device, nobody has to look at an empty page for longer than this
+var SHOW_SAVED_AFTER_MS = 3000;
 
 // Used only when the browser blocks localStorage: the login then lasts until the page is closed
 var memoryToken = "";
@@ -49,6 +54,13 @@ export function clearToken() {
 
 export var AUTH_EXPIRED_EVENT = "auth:expired";
 
+// How many changes (everything that is not a GET) are on their way to the server right now
+var changesOnTheWay = 0;
+
+export function isSendingChanges() {
+  return changesOnTheWay > 0;
+}
+
 function makeError(message, status, data) {
   var err = new Error(message);
   err.status = status;
@@ -57,6 +69,18 @@ function makeError(message, status, data) {
 }
 
 export async function apiRequest(method, path, body, withoutToken) {
+  if (method === "GET") {
+    return sendRequest(method, path, body, withoutToken);
+  }
+  changesOnTheWay = changesOnTheWay + 1;
+  try {
+    return await sendRequest(method, path, body, withoutToken);
+  } finally {
+    changesOnTheWay = changesOnTheWay - 1;
+  }
+}
+
+async function sendRequest(method, path, body, withoutToken) {
   var token = "";
   if (!withoutToken) {
     token = getToken();
@@ -84,8 +108,14 @@ export async function apiRequest(method, path, body, withoutToken) {
     response = await fetch(API_URL + path, options);
   } catch (err) {
     clearTimeout(timer);
-    throw makeError("We can't reach the server. It may be waking up. Try again in a few seconds.", 0, null);
+    var reason = "We can't reach the server. It may be waking up. Try again in a few seconds.";
+    if (!navigator.onLine) {
+      reason = "You have no internet right now. Try again when you are back online.";
+    }
+    throw makeError(reason, 0, null);
   }
+
+  serverAnswered();
 
   var data = null;
   try {
@@ -116,10 +146,64 @@ export async function apiRequest(method, path, body, withoutToken) {
   throw makeError(message, response.status, data);
 }
 
+// ---------- looking things up ----------
+// Every good answer to a GET is kept on this device (lib/savedAnswers.js). When the server is asleep,
+// or there is no internet, you get what it said last time, and a note on the page says so.
+
+function wait(ms) {
+  return new Promise(function (resolve) {
+    setTimeout(resolve, ms);
+  });
+}
+
+// Asks the server. Never throws: gives back { data } or { error }.
+async function askServer(path) {
+  var token = getToken();
+  try {
+    var data = await apiRequest("GET", path);
+    // Only if it is still the same login. Someone may have logged out while we waited.
+    if (canKeep(path) && token && getToken() === token) {
+      keepAnswer(path, data);
+    }
+    return { data: data };
+  } catch (err) {
+    return { error: err };
+  }
+}
+
+async function get(path) {
+  var saved = null;
+  if (canKeep(path)) {
+    saved = readAnswer(path);
+  }
+
+  // The page already shows saved answers, so we know that the server is not there right now
+  if (saved && readNote()) {
+    setNote(saved.at);
+    return saved.data;
+  }
+
+  var answer;
+  if (saved && !isAwake()) {
+    // Whoever is first: the server, or the clock (then "answer" is empty)
+    answer = await Promise.race([askServer(path), wait(SHOW_SAVED_AFTER_MS)]);
+  } else {
+    answer = await askServer(path);
+  }
+
+  var noServer = !answer || (answer.error && answer.error.status === 0);
+  if (saved && noServer) {
+    setNote(saved.at);
+    return saved.data;
+  }
+  if (answer.error) {
+    throw answer.error;
+  }
+  return answer.data;
+}
+
 export var api = {
-  get: function (path) {
-    return apiRequest("GET", path);
-  },
+  get: get,
   post: function (path, body) {
     return apiRequest("POST", path, body === undefined ? {} : body);
   },

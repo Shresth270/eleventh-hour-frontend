@@ -1,54 +1,40 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Suspense } from "react";
+import { Routes, Route } from "react-router-dom";
+import ErrorCatcher from "@/components/layout/ErrorCatcher.jsx";
+import LoadingScreen from "@/components/layout/LoadingScreen.jsx";
 import ProtectedRoute from "@/components/layout/ProtectedRoute.jsx";
-import AppShell from "@/components/layout/AppShell.jsx";
 import ScrollToTop from "@/components/layout/ScrollToTop.jsx";
 import Landing from "@/pages/Landing.jsx";
-import Login from "@/pages/Login.jsx";
-import Signup from "@/pages/Signup.jsx";
-import ForgotPassword from "@/pages/ForgotPassword.jsx";
 import NotFound from "@/pages/NotFound.jsx";
-import Feed from "@/pages/app/Feed.jsx";
-import Drive from "@/pages/app/Drive.jsx";
-import Tracker from "@/pages/app/Tracker.jsx";
-import Profile from "@/pages/app/Profile.jsx";
-import Admin from "@/pages/app/Admin.jsx";
+import { appPages, forgotPasswordPage, loginPage, signupPage } from "@/lib/latePages.js";
 
+// Which address shows which page.
+// The front page is always there. The other pages are loaded when someone needs them (lib/latePages.js),
+// and <Suspense> shows the loading screen until they have arrived.
 export default function App() {
   return (
-    <>
+    <ErrorCatcher>
       <ScrollToTop />
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Suspense fallback={<LoadingScreen late={true} />}>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<loginPage.Component />} />
+          <Route path="/signup" element={<signupPage.Component />} />
+          <Route path="/forgot-password" element={<forgotPasswordPage.Component />} />
 
-        {/* Everything under /app needs a login and is drawn inside the shell */}
-        <Route
-          path="/app"
-          element={
-            <ProtectedRoute>
-              <AppShell />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<Navigate to="feed" replace />} />
-          <Route path="feed" element={<Feed />} />
-          <Route path="feed/:id" element={<Drive />} />
-          <Route path="tracker" element={<Tracker />} />
-          <Route path="profile" element={<Profile />} />
+          {/* Everything under /app needs a login. The pages inside are listed in pages/app/AppPages.jsx */}
           <Route
-            path="admin"
+            path="/app/*"
             element={
-              <ProtectedRoute adminOnly={true}>
-                <Admin />
+              <ProtectedRoute>
+                <appPages.Component />
               </ProtectedRoute>
             }
           />
-        </Route>
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </ErrorCatcher>
   );
 }

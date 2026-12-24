@@ -121,7 +121,7 @@ export default function useFeed(query) {
         stopped = true;
       };
     },
-    [query, attempt]
+    [query, attempt, cache.version]
   );
 
   function retry() {

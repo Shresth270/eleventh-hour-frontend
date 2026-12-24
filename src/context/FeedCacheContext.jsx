@@ -8,7 +8,9 @@ import { createContext, useContext, useState } from "react";
 //   cache.findCard(id)                 one card out of any saved list, or null
 //   cache.changeCard(id, changes)      changes one card in every saved list (for example after "Track")
 //   cache.leaveFeed(query, id)         notes how far down you were and which card you opened
-//   cache.returnToFeed(query)          gives that note back once: { scrollY, openedId }, or null
+//   cache.returnToFeed(query)          gives that note back: { scrollY, openedId }, or null
+//   cache.clear()                      forgets every list, for example after your CGPA changed
+//   cache.version                      goes up by one with every clear(), so open pages know they must load again
 // It lives inside AppShell, so logging out throws all of it away.
 
 var KEEP_FOR_MS = 5 * 60 * 1000;
@@ -78,6 +80,11 @@ function makeCache() {
     note = null;
   }
 
+  function forgetLists() {
+    lists = {};
+    note = null;
+  }
+
   return {
     readList: readList,
     saveList: saveList,
@@ -86,6 +93,7 @@ function makeCache() {
     leaveFeed: leaveFeed,
     returnToFeed: returnToFeed,
     forgetNote: forgetNote,
+    forgetLists: forgetLists,
   };
 }
 
@@ -94,7 +102,21 @@ var FeedCacheContext = createContext(null);
 export function FeedCacheProvider(props) {
   // makeCache runs once. The same cache is used until you log out.
   var cacheState = useState(makeCache);
-  return <FeedCacheContext.Provider value={cacheState[0]}>{props.children}</FeedCacheContext.Provider>;
+  var cache = cacheState[0];
+
+  var versionState = useState(0);
+  var version = versionState[0];
+  var setVersion = versionState[1];
+
+  function clear() {
+    cache.forgetLists();
+    setVersion(function (current) {
+      return current + 1;
+    });
+  }
+
+  var value = Object.assign({}, cache, { version: version, clear: clear });
+  return <FeedCacheContext.Provider value={value}>{props.children}</FeedCacheContext.Provider>;
 }
 
 export function useFeedCache() {

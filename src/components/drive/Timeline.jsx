@@ -31,6 +31,12 @@ function Step(props) {
     when = <p className="text-sm text-muted">{momentLine(moment)}</p>;
   }
 
+  // Not known when the mail was deleted
+  var mailDay = null;
+  if (step.postedAt) {
+    mailDay = <p className="text-sm text-muted">Mail from {showDay(toTime(step.postedAt))}</p>;
+  }
+
   var title = <span className="font-medium">{kindWords(step)}</span>;
   if (!props.here) {
     title = (
@@ -57,7 +63,7 @@ function Step(props) {
         {hereNote}
       </p>
       {when}
-      <p className="text-sm text-muted">Mail from {showDay(toTime(step.postedAt))}</p>
+      {mailDay}
     </li>
   );
 }

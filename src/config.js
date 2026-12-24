@@ -15,7 +15,11 @@ export var LANDING_STATS = {
   drivesTracked: 80,
 };
 
-// The AI features need ANTHROPIC_API_KEY on the backend. If you launch without the key, set this to false:
+// The site says "the mails of the last 7 days" on the feed and on the main page. This is that number.
+// It is only words: what the backend really looks through is INGEST_SINCE_DAYS on Render, so change both together.
+export var MAIL_DAYS = 7;
+
+// The AI features need a key on the backend (GROQ_API_KEY is free). If you launch without one, set this to false:
 // it hides the "You can just ask" row and the "AI helps us look" sentence on the landing page.
 export var SHOW_AI_ON_LANDING = true;
 

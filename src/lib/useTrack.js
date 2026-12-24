@@ -1,6 +1,7 @@
 import { useRef } from "react";
-import { api } from "@/lib/api.js";
+import { removeTracking, saveTracking } from "@/lib/tracking.js";
 import { useToast } from "@/context/ToastContext.jsx";
+import { useTracker } from "@/context/TrackerContext.jsx";
 
 // Saving a card to your tracker, and taking it out again.
 //   var toggleTrack = useTrack(changeCard);
@@ -9,32 +10,9 @@ import { useToast } from "@/context/ToastContext.jsx";
 // the button goes back to how it was and a message explains why.
 //   changeCard(id, changes)   changes one card on the page
 
-async function save(id) {
-  try {
-    var data = await api.post("/api/tracking", { opportunityId: id });
-    return { _id: data.item._id, status: data.item.status };
-  } catch (err) {
-    // It was already in the tracker (for example saved on your phone): that is fine too
-    if (err.status === 409 && err.data && err.data.trackingId) {
-      return { _id: err.data.trackingId, status: "saved" };
-    }
-    throw err;
-  }
-}
-
-async function remove(trackingId) {
-  try {
-    await api.del("/api/tracking/" + trackingId);
-  } catch (err) {
-    // 404 = it was already gone
-    if (err.status !== 404) {
-      throw err;
-    }
-  }
-}
-
 export default function useTrack(changeCard) {
   var showToast = useToast();
+  var tracker = useTracker();
   var workingRef = useRef({}); // cards that are waiting for the server
 
   return async function toggleTrack(item) {
@@ -48,12 +26,13 @@ export default function useTrack(changeCard) {
     try {
       if (before) {
         changeCard(id, { myTracking: null });
-        await remove(before._id);
+        await removeTracking(before._id);
       } else {
         changeCard(id, { myTracking: { _id: "", status: "saved" } });
-        var saved = await save(id);
+        var saved = await saveTracking(id, "saved");
         changeCard(id, { myTracking: saved });
       }
+      tracker.touch(); // the board and the bell should know
     } catch (err) {
       changeCard(id, { myTracking: before });
       // After a 401 the login page explains what happened

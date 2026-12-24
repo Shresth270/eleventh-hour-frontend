@@ -1,4 +1,5 @@
 import { DAY, hasNoTime, showDayAndTime, toTime } from "@/lib/dates.js";
+import { stepFor } from "@/lib/trackSteps.js";
 
 // Turns one item from the server into the words a card shows.
 // An item looks like this (see docs/api.md in the backend):
@@ -10,6 +11,7 @@ var TYPE_WORDS = { internship: "Internship", placement: "Placement", other: "" }
 var KIND_WORDS = {
   registration: "registration",
   test: "test",
+  interview: "interview",
   shortlist: "shortlist",
   result: "result",
   info: "news",
@@ -41,7 +43,7 @@ export function firstLetter(item) {
 
 // What happens next on this card? Returns null when the mail gave no date at all, otherwise:
 //   at        the time (milliseconds)
-//   name      what it is: "Last day", "Test"
+//   name      what it is: "Last day", "Test", "Interview"
 //   prefix    words for a countdown: "closes in", "test in"
 //   over      true when it already happened
 //   overText  what to say then: "Closed" or "Done"
@@ -84,6 +86,12 @@ export function nextMoment(item, now) {
       happening.prefix = "test in";
       happening.before = "Test on";
       happening.after = "Test was on";
+    }
+    if (item.kind === "interview") {
+      happening.name = "Interview";
+      happening.prefix = "interview in";
+      happening.before = "Interview on";
+      happening.after = "Interview was on";
     }
   }
 
@@ -207,20 +215,11 @@ export function missingWords(item) {
 // ---------- the tracker ----------
 
 // "Tracked", or how far you are: "Applied", "Shortlisted", ...
-var STATUS_WORDS = {
-  saved: "Tracked",
-  applied: "Applied",
-  shortlisted: "Shortlisted",
-  interviewing: "Interviewing",
-  offered: "Offered",
-  rejected: "Not picked",
-};
-
 export function trackWords(item) {
   if (!item.myTracking) {
     return "Tracked";
   }
-  return STATUS_WORDS[item.myTracking.status] || "Tracked";
+  return stepFor(item.myTracking.status).button;
 }
 
 // ---------- the link to apply ----------

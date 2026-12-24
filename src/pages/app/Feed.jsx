@@ -8,12 +8,24 @@ import CardSkeletons from "@/components/feed/CardSkeletons.jsx";
 import FeedFilters from "@/components/feed/FeedFilters.jsx";
 import FeedMessage from "@/components/feed/FeedMessage.jsx";
 import NextUpCard from "@/components/feed/NextUpCard.jsx";
+import { MAIL_DAYS } from "@/config.js";
+import { isBranch } from "@/lib/branches.js";
 import { anyFilter, readFilters, toAddress, toServerQuery } from "@/lib/feedFilters.js";
 import { openCard } from "@/lib/cardMorph.js";
+import { hasList } from "@/lib/lists.js";
 import useFeed from "@/lib/useFeed.js";
 import useNow from "@/lib/useNow.js";
 import usePageTitle from "@/lib/usePageTitle.js";
 import useTrack from "@/lib/useTrack.js";
+
+// Is this card for you? A registration when you fit the rules, a test or an interview when you are on the list.
+// When we don't know, it could be for you.
+function couldBeForMe(item) {
+  if (hasList(item)) {
+    return !item.myList || item.myList.you !== "no";
+  }
+  return !item.myEligibility || item.myEligibility.status !== "not_eligible";
+}
 
 // The feed: every card, with what closes first on top.
 // The filters live in the address bar (lib/feedFilters.js) and the cards come from useFeed.
@@ -98,7 +110,7 @@ export default function Feed() {
 
   // Without a CGPA and a branch we can't say what someone can apply to
   var profileNote = null;
-  if (auth.user && (auth.user.cgpa === null || auth.user.branch === "")) {
+  if (auth.user && (auth.user.cgpa === null || !isBranch(auth.user.branch))) {
     profileNote = (
       <div className="flex flex-col gap-3 rounded-2xl border border-signal/30 bg-signal-soft p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <p className="text-sm leading-relaxed">
@@ -143,13 +155,12 @@ export default function Feed() {
   } else {
     summary = countWords(list, filtered);
 
-    // The next thing you can apply to gets the big card. The others follow below.
+    // The next thing that is for you gets the big card. The others follow below.
     var nextUp = null;
     var others = [];
     for (var i = 0; i < list.items.length; i++) {
       var item = list.items[i];
-      var canTry = !item.myEligibility || item.myEligibility.status !== "not_eligible";
-      if (!nextUp && list.view === "upcoming" && !filters.q && canTry) {
+      if (!nextUp && list.view === "upcoming" && !filters.q && couldBeForMe(item)) {
         nextUp = item;
       } else {
         others.push(item);
@@ -199,6 +210,9 @@ export default function Feed() {
         <h1 className="font-display text-3xl font-semibold">{hello}</h1>
         <p role="status" className="mt-1 min-h-6 text-muted">
           {summary}
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          New cards come from the placement mails of the last {MAIL_DAYS} days. Older cards stay here too.
         </p>
       </header>
       {profileNote}

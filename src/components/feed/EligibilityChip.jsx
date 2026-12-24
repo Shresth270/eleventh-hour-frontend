@@ -1,18 +1,24 @@
 import { Check, X } from "lucide-react";
 import Chip from "@/components/ui/Chip.jsx";
+import ListChip from "./ListChip.jsx";
 import { failWords, isOpen, missingWords } from "@/lib/drives.js";
+import { hasList } from "@/lib/lists.js";
 
 // Can I apply? Green = yes, red = no (with the reason), grey = we can't tell.
+// Only registrations have an answer to that. Tests, interviews and results are for a list of students (ListChip).
 //   item, now
 export default function EligibilityChip(props) {
   var item = props.item;
-  if (!item.myEligibility) {
+  if (hasList(item)) {
+    return <ListChip item={item} />;
+  }
+  if (!item.myEligibility || item.kind !== "registration") {
     return <span />;
   }
   var status = item.myEligibility.status;
 
   if (status === "eligible") {
-    // Only an open registration can be applied to. For tests and results it means: you fit the rules.
+    // When the last day is over, nobody can apply any more
     var text = "You fit the rules";
     if (isOpen(item, props.now)) {
       text = "You can apply";

@@ -6,7 +6,8 @@ import { useId } from "react";
 //   error       red text under the box (replaces the hint)
 //   labelSide   something at the right end of the label row (for example a "Forgot?" link)
 //   boxSide     something inside the box, at the right end (for example the show/hide button)
-//   the rest (type, name, autoComplete, placeholder, autoFocus, onBlur, inputRef, maxLength) goes to the input
+//   the rest (type, name, autoComplete, placeholder, autoFocus, onBlur, inputRef, inputMode, maxLength)
+//   goes to the input
 export default function TextField(props) {
   var id = useId();
   var noteId = id + "-note";
@@ -65,6 +66,7 @@ export default function TextField(props) {
           placeholder={props.placeholder}
           autoComplete={props.autoComplete}
           autoCapitalize={props.autoCapitalize}
+          inputMode={props.inputMode}
           autoFocus={props.autoFocus}
           maxLength={props.maxLength}
           spellCheck={false}

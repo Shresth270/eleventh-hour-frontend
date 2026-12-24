@@ -283,6 +283,155 @@
     linear-gradient(165deg, #4f62f2, #1d3ef2 58%, #0d32dc);
 }
 
+/* ---------- Side panels (components/ui/Sheet.jsx) ----------
+   From the right on wide screens, from the bottom on phones.
+   A closed <dialog> is display: none. "allow-discrete" keeps it visible until it has slid away. */
+.sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(28rem, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--c-line);
+  background: var(--c-deep);
+  color: var(--c-text);
+  translate: 100% 0;
+  transition:
+    translate 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    display 260ms allow-discrete,
+    overlay 260ms allow-discrete;
+}
+
+.sheet[open] {
+  translate: 0 0;
+}
+
+.sheet::backdrop {
+  background: rgba(5, 8, 18, 0);
+  transition:
+    background 260ms ease-out,
+    display 260ms allow-discrete,
+    overlay 260ms allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  background: rgba(5, 8, 18, 0.55);
+}
+
+@media (max-width: 47.99rem) {
+  .sheet {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: auto;
+    max-height: 90dvh;
+    border-left: 0;
+    border-top: 1px solid var(--c-line);
+    border-radius: 1.5rem 1.5rem 0 0;
+    translate: 0 100%;
+  }
+
+  /* The chat fills the screen and follows the keyboard (Sheet.jsx sets the two numbers) */
+  .sheet-full {
+    inset: var(--sheet-top, 0) 0 auto 0;
+    height: var(--sheet-height, 100dvh);
+    max-height: none;
+    border-top: 0;
+    border-radius: 0;
+  }
+
+  /* The page behind stays where it is */
+  html:has(.sheet[open]) {
+    overflow: hidden;
+  }
+}
+
+/* ---------- The pop-up in the middle (components/layout/Congrats.jsx) ----------
+   The <dialog> covers the whole screen, so the confetti can fall everywhere. The box stands in its middle. */
+.popup {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+  opacity: 0;
+  transition:
+    opacity 220ms ease-out,
+    display 220ms allow-discrete,
+    overlay 220ms allow-discrete;
+}
+
+.popup[open] {
+  display: grid;
+  place-items: center;
+  opacity: 1;
+}
+
+.popup::backdrop {
+  background: rgba(5, 8, 18, 0);
+  transition:
+    background 220ms ease-out,
+    display 220ms allow-discrete,
+    overlay 220ms allow-discrete;
+}
+
+.popup[open]::backdrop {
+  background: rgba(5, 8, 18, 0.62);
+}
+
+.popup-box {
+  width: min(27rem, 100%);
+  overflow: hidden;
+  border: 1px solid var(--c-line);
+  border-radius: 1.75rem;
+  background: var(--c-panel);
+  box-shadow: var(--shadow-card);
+}
+
+html:has(.popup[open]) {
+  overflow: hidden;
+}
+
+@starting-style {
+  .popup[open] {
+    opacity: 0;
+  }
+
+  .popup[open]::backdrop {
+    background: rgba(5, 8, 18, 0);
+  }
+}
+
+/* Where the sliding starts when a panel opens */
+@starting-style {
+  .sheet[open] {
+    translate: 100% 0;
+  }
+
+  .sheet[open]::backdrop {
+    background: rgba(5, 8, 18, 0);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  @starting-style {
+    .sheet[open] {
+      translate: 0 100%;
+    }
+  }
+}
+
 /* ---------- Loading shapes ----------
    Grey blocks with a soft light running over them. */
 .skeleton {
@@ -297,6 +446,17 @@
   }
   to {
     background-position: -20% 0;
+  }
+}
+
+/* Things that are mostly loaded before anyone sees the loading shape: it waits a moment, so nothing flickers */
+.show-late {
+  animation: show-late 150ms ease-out 250ms both;
+}
+
+@keyframes show-late {
+  from {
+    opacity: 0;
   }
 }
 
@@ -351,6 +511,10 @@
 
 .card-moving .shell-bottom {
   view-transition-name: shell-bottom;
+}
+
+.card-moving .shell-ask {
+  view-transition-name: shell-ask;
 }
 
 @keyframes page-out {
