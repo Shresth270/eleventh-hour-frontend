@@ -273,7 +273,7 @@ export default function ForgotPassword() {
         <h1 className="font-display text-2xl font-semibold">Make a new password</h1>
         <p className="mt-2 leading-relaxed text-muted">
           If <strong className="font-medium break-words text-text">{email}</strong> has an account, we just mailed it a
-          6-digit code.
+          6-digit code. Look in <strong className="font-medium text-text">Spam</strong> too, it often lands there.
         </p>
         <form onSubmit={handleSave} noValidate className="mt-6 flex flex-col gap-5">
           {/* Not visible. Tells the browser's password manager which account the new password is for. */}
@@ -307,7 +307,6 @@ export default function ForgotPassword() {
           </div>
         </form>
         <div className="mt-6 flex flex-col items-start gap-3 border-t border-line pt-5">
-          <p className="text-sm text-muted">Can't find it? Look in your spam folder too.</p>
           <ResendCode resendAt={code.resendAt} onSend={handleResend} />
           <button
             type="button"

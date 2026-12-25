@@ -14,7 +14,7 @@ if (SHOW_AI_ON_LANDING) {
 var QUESTIONS = [
   {
     q: "Who can sign up?",
-    a: "Any VIT student with an @vitstudent.ac.in email. We send a 6-digit code to that email. You type the code here, and then we know it's really you.",
+    a: "Any VIT student with an @vitstudent.ac.in email. Log in with your VIT Google account, or make a password and type the 6-digit code that we send to your VIT email. That's how we know it's really you.",
   },
   {
     q: "Where do the cards come from?",

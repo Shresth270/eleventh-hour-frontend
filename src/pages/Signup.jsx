@@ -6,8 +6,10 @@ import { useAuth } from "@/context/AuthContext.jsx";
 import usePageTitle from "@/lib/usePageTitle.js";
 import { CODE_LIFE_MS, NO_CODE, codeJustSent, forgetCode, readCode, rememberCode, waitUntil } from "@/lib/codes.js";
 import { finishEmail, isVitEmail, nameFromEmail } from "@/lib/vitEmail.js";
+import { isGoogleOff } from "@/lib/google.js";
 import { passwordProblem, PASSWORD_HINT } from "@/lib/passwords.js";
 import AuthLayout from "@/components/auth/AuthLayout.jsx";
+import GoogleLogin from "@/components/auth/GoogleLogin.jsx";
 import SlowNote from "@/components/auth/SlowNote.jsx";
 import VerifyStep from "@/components/auth/VerifyStep.jsx";
 import Button from "@/components/ui/Button.jsx";
@@ -264,6 +266,8 @@ export default function Signup() {
         <h1 className="font-display text-2xl font-semibold">Create your account</h1>
         <p className="mt-2 text-muted">It takes about a minute.</p>
 
+        <GoogleLogin className="mt-6" next="or with a code by mail" />
+
         <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-5">
           <TextField
             label="Your VIT email"
@@ -277,7 +281,7 @@ export default function Signup() {
             error={problems.email}
             autoComplete="username"
             autoCapitalize="none"
-            autoFocus={true}
+            autoFocus={isGoogleOff()}
             inputRef={emailRef}
           />
           <TextField

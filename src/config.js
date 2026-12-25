@@ -2,6 +2,9 @@
 
 export var APP_NAME = "Eleventh Hour";
 
+// Students write here with questions, or when they want their account deleted (shown on the privacy page).
+export var CONTACT_EMAIL = "eleventhhour.app11@gmail.com";
+
 // Backend address. On your laptop it comes from .env, on Vercel from .env.production (VITE_API_URL).
 export var API_URL = import.meta.env.VITE_API_URL || "http://localhost:5050";
 

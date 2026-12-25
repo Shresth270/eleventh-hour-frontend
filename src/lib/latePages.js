@@ -41,6 +41,9 @@ export var signupPage = makeLatePage(function () {
 export var forgotPasswordPage = makeLatePage(function () {
   return import("@/pages/ForgotPassword.jsx");
 });
+export var privacyPage = makeLatePage(function () {
+  return import("@/pages/Privacy.jsx");
+});
 export var appPages = makeLatePage(function () {
   return import("@/pages/app/AppPages.jsx");
 });

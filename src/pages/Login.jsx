@@ -5,7 +5,9 @@ import { useAuth } from "@/context/AuthContext.jsx";
 import usePageTitle from "@/lib/usePageTitle.js";
 import { NO_CODE, sendNewCode } from "@/lib/codes.js";
 import { finishEmail, nameFromEmail } from "@/lib/vitEmail.js";
+import { isGoogleOff, savedClientId } from "@/lib/google.js";
 import AuthLayout from "@/components/auth/AuthLayout.jsx";
+import GoogleLogin from "@/components/auth/GoogleLogin.jsx";
 import SlowNote from "@/components/auth/SlowNote.jsx";
 import VerifyStep from "@/components/auth/VerifyStep.jsx";
 import Button from "@/components/ui/Button.jsx";
@@ -94,7 +96,11 @@ export default function Login() {
         setCodeError(result.error);
         setStep("code");
       } else if (err.status === 401) {
-        setError("That email or password is not right. Try again.");
+        var wrong = "That email or password is not right. Try again.";
+        if (savedClientId() !== "") {
+          wrong = "That email or password is not right. Did you sign up with Google? Then use the Google button.";
+        }
+        setError(wrong);
       } else {
         setError(err.message);
       }
@@ -146,6 +152,8 @@ export default function Login() {
         <h1 className="font-display text-2xl font-semibold">Welcome back</h1>
         <p className="mt-2 text-muted">Log in to see what closes next.</p>
 
+        <GoogleLogin className="mt-6" next="or with a password" />
+
         <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-5">
           <TextField
             label="Your VIT email"
@@ -157,7 +165,7 @@ export default function Login() {
             placeholder="name.surname2024"
             autoComplete="username"
             autoCapitalize="none"
-            autoFocus={email === ""}
+            autoFocus={email === "" && isGoogleOff()}
           />
           <PasswordField
             label="Your password"

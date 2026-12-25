@@ -4,6 +4,7 @@ import { CODE_LIFE_MS, codeErrorWords, sendNewCode } from "@/lib/codes.js";
 import useNow from "@/lib/useNow.js";
 import Notice from "@/components/ui/Notice.jsx";
 import CodeInput from "./CodeInput.jsx";
+import GoogleLogin from "./GoogleLogin.jsx";
 import ResendCode from "./ResendCode.jsx";
 import SlowNote from "./SlowNote.jsx";
 
@@ -134,7 +135,7 @@ export default function VerifyStep(props) {
       <h1 className="font-display text-2xl font-semibold">Check your mail</h1>
       <p className="mt-2 leading-relaxed text-muted">
         We sent a 6-digit code to <strong className="font-medium break-words text-text">{props.email}</strong>. Type it
-        here.
+        here. Look in <strong className="font-medium text-text">Spam</strong> too, it often lands there.
       </p>
 
       <div className="mt-6">
@@ -154,7 +155,6 @@ export default function VerifyStep(props) {
       <SlowNote busy={busy && look !== "right"} />
 
       <div className="mt-6 flex flex-col items-start gap-3 border-t border-line pt-5">
-        <p className="text-sm text-muted">Can't find it? Look in your spam folder too.</p>
         <ResendCode resendAt={props.code.resendAt} onSend={handleResend} />
         <button
           type="button"
@@ -164,6 +164,8 @@ export default function VerifyStep(props) {
           Wrong email? Change it
         </button>
       </div>
+
+      <GoogleLogin className="mt-6 border-t border-line pt-5" title="No mail? Then skip the code:" />
     </div>
   );
 }

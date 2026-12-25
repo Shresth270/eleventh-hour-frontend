@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Logo from "@/components/ui/Logo.jsx";
 
 export default function Footer() {
@@ -17,6 +18,9 @@ export default function Footer() {
           <a className="transition-colors hover:text-text" href="#faq">
             Questions
           </a>
+          <Link className="transition-colors hover:text-text" to="/privacy">
+            Privacy
+          </Link>
         </nav>
       </div>
     </footer>
