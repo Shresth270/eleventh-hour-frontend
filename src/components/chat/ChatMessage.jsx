@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import EligibilityChip from "@/components/feed/EligibilityChip.jsx";
 import LetterTile from "@/components/feed/LetterTile.jsx";
 import WhenChip from "@/components/feed/WhenChip.jsx";
+import Button from "@/components/ui/Button.jsx";
 import { companyName, kindWords, nextMoment } from "@/lib/drives.js";
 import { toBlocks } from "@/lib/chatFormat.js";
 
@@ -9,6 +11,9 @@ import { toBlocks } from "@/lib/chatFormat.js";
 //   message       { role, text, cards }
 //   now
 //   onOpenCard()  a card was pressed (the chat closes)
+
+// A long answer can have 20 cards. The first ones are enough to begin with, the rest comes with a button.
+var FIRST_CARDS = 4;
 
 function SmallCard(props) {
   var item = props.item;
@@ -35,6 +40,25 @@ function SmallCard(props) {
 
 export default function ChatMessage(props) {
   var message = props.message;
+
+  var allState = useState(false);
+  var showAll = allState[0];
+  var setShowAll = allState[1];
+  var listRef = useRef(null);
+
+  function openAll() {
+    setShowAll(true);
+  }
+
+  // The button is gone after it was pressed, so the keyboard goes on with the first new card
+  useEffect(
+    function () {
+      if (showAll && listRef.current) {
+        listRef.current.children[FIRST_CARDS].querySelector("a").focus({ preventScroll: true });
+      }
+    },
+    [showAll]
+  );
 
   if (message.role === "user") {
     return (
@@ -65,11 +89,31 @@ export default function ChatMessage(props) {
 
   var cards = null;
   if (message.cards && message.cards.length > 0) {
+    var count = message.cards.length;
+    // One hidden card is not worth a button
+    if (!showAll && count > FIRST_CARDS + 1) {
+      count = FIRST_CARDS;
+    }
     var small = [];
-    for (var c = 0; c < message.cards.length; c++) {
+    for (var c = 0; c < count; c++) {
       small.push(<SmallCard key={message.cards[c]._id} item={message.cards[c]} now={props.now} onOpen={props.onOpenCard} />);
     }
-    cards = <ul className="mt-3 flex flex-col gap-2">{small}</ul>;
+    var moreButton = null;
+    if (count < message.cards.length) {
+      moreButton = (
+        <Button variant="ghost" size="sm" onClick={openAll} className="mt-2">
+          Show {message.cards.length - count} more cards
+        </Button>
+      );
+    }
+    cards = (
+      <div>
+        <ul ref={listRef} className="mt-3 flex flex-col gap-2">
+          {small}
+        </ul>
+        {moreButton}
+      </div>
+    );
   }
 
   return (

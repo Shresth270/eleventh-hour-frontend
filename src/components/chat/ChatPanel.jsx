@@ -19,13 +19,20 @@ import useSlow from "@/lib/useSlow.js";
 //   open, onClose()
 //   enabled   false = the server has no AI key. Only the admin sees the panel then, with a note.
 
-var IDEAS = ["What closes this week?", "What can I apply to?", "When is my next test?", "What is in my tracker?"];
+var IDEAS = [
+  "What closes this week?",
+  "What can I apply to?",
+  "Which internships pay more than 40000?",
+  "When is my next test?",
+  "What is in my tracker?",
+];
 
 export default function ChatPanel(props) {
   var cache = useFeedCache();
   var tracker = useTracker();
   var now = useNow(props.open, 30 * 1000);
   var endRef = useRef(null);
+  var listRef = useRef(null);
   var boxRef = useRef(null);
   var runRef = useRef(0); // goes up with "Start over", so a late answer to the old chat is ignored
 
@@ -47,11 +54,16 @@ export default function ChatPanel(props) {
 
   var slow = useSlow(waiting, 9000);
 
-  // Keep the newest message in view
+  // Keep the newest message in view. A new answer shows from its question on, because a long one is read from the top.
   useEffect(
     function () {
-      if (props.open && endRef.current) {
-        endRef.current.scrollIntoView({ block: "end" });
+      if (!props.open || !endRef.current) {
+        return;
+      }
+      endRef.current.scrollIntoView({ block: "end" });
+      var last = messages.length - 1;
+      if (last > 0 && messages[last].role === "assistant" && listRef.current) {
+        listRef.current.children[last - 1].scrollIntoView({ block: "start" });
       }
     },
     [messages, waiting, error, props.open]
@@ -156,7 +168,13 @@ export default function ChatPanel(props) {
   var list = [];
   for (var i = 0; i < messages.length; i++) {
     list.push(
-      <motion.li key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}>
+      <motion.li
+        key={i}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="scroll-mt-4"
+      >
         <ChatMessage message={messages[i]} now={now} onOpenCard={props.onClose} />
       </motion.li>
     );
@@ -262,7 +280,7 @@ export default function ChatPanel(props) {
       }
     >
       {start}
-      <ol aria-live="polite" className="flex flex-col gap-5">
+      <ol ref={listRef} aria-live="polite" className="flex flex-col gap-5">
         {list}
       </ol>
       <div className="mt-5 empty:hidden">

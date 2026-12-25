@@ -102,7 +102,7 @@ A registration is for everybody who fits the rules, so its page says if you can 
 - **The bell** asks `GET /api/tracking/reminders` every 5 minutes, when you come back to the tab, and exactly when your next reminder is due. Reminders show only on the site; nothing is sent by mail.
 - **The profile** saves every box by itself when you leave it. A new CGPA or branch empties the feed cache, so every card is checked again.
 - **The branches** (`lib/branches.js`) are the 19 B.Tech branches on VIT's own page. The backend has the same list in `src/utils/branches.js`, so a new branch goes into both. The backend also knows that "CSE" in a mail means the smaller CSE branches too.
-- **The chat** (`Ctrl+K`) shows only when the backend has an AI key: `GROQ_API_KEY` (free) or `ANTHROPIC_API_KEY` (Claude, paid). Without one, students see nothing and the admin sees how to switch it on. The server keeps no conversation: `lib/chatFormat.js` sends the last part of it with every question. The backend never sends your name or register number to the AI.
+- **The chat** (`Ctrl+K`) shows only when the backend has an AI key: `GROQ_API_KEY` (free) or `ANTHROPIC_API_KEY` (Claude, paid). Without one, students see nothing and the admin sees how to switch it on. The server keeps no conversation: `lib/chatFormat.js` sends the last part of it with every question. A long answer shows from its first line on, with the first 4 cards under it and a button for the rest. The backend never sends your name or register number to the AI.
 
 ## How the admin pages work
 
