@@ -82,7 +82,7 @@ export default function MailPaper(props) {
       <p>
         Link: <Hl instant={instant} show={show} delay={base + step * 6}>forms.example/meridian</Hl>
       </p>
-      <p className="mt-2 text-[#5b6478]">
+      <p className="mt-2 max-w-[318px] text-[#5b6478]">
         Mandatory note: students who do not register before the deadline will not be considered.
       </p>
     </div>

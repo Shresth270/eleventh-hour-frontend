@@ -10,11 +10,26 @@ import { useAuth } from "@/context/AuthContext.jsx";
 
 // The hero plays one sequence, once:
 //   headline words rise -> the mail appears -> its details get highlighted one by one
-//   -> the finished card lands -> two more cards settle in behind it.
-// After that, the two back cards only drift by a few pixels.
+//   -> the finished card lands -> on a laptop, two more cards slide out from behind it.
+// After that, those two cards only drift by a few pixels.
 
 var HIGHLIGHT_START = 0.9;
 var CARD_AT = 3.5;
+
+// The two back cards wait a bit smaller behind the finished card, where nobody sees them. Then they slide out.
+var OUT = { opacity: 1, x: 0, y: 0, scale: 1 };
+var WAIT_RIGHT = { opacity: 0, x: -135, y: 89, scale: 0.86 };
+var WAIT_LEFT = { opacity: 0, x: 145, y: -40, scale: 0.86 };
+
+function slideOut(delay) {
+  return {
+    type: "spring",
+    stiffness: 90,
+    damping: 16,
+    delay: delay,
+    opacity: { duration: 0.1, delay: delay },
+  };
+}
 
 function HeroStage() {
   var reduce = useReducedMotion();
@@ -29,34 +44,14 @@ function HeroStage() {
   var cardDelay = reduce ? 0 : CARD_AT;
   var ghostDelay = reduce ? 0 : CARD_AT + 0.5;
 
+  // Everywhere: the mail, and the finished card lying on its lower edge.
+  // Laptops (xl) have room for two more cards. They look out from behind the finished card:
+  // one at the top right, one at the bottom left (it hangs a bit lower, that is what mb-12 is for).
   return (
-    <div ref={ref} className="relative mx-auto mt-14 h-[560px] w-full max-w-[520px] lg:mt-0 lg:ml-auto">
-      {/* back cards: they peek out from behind the mail and the main card */}
-      <motion.div
-        className="absolute top-2 -right-3 z-0 w-[48%] sm:-right-8"
-        initial={false}
-        animate={{ opacity: go ? 0.92 : 0 }}
-        transition={{ duration: 0.8, delay: go ? ghostDelay : 0 }}
-      >
-        <div className="animate-float" style={{ animationDelay: "-2s" }}>
-          <SampleCard card={SAMPLE_CARDS[1]} compact={true} still={true} />
-        </div>
-      </motion.div>
-
-      <motion.div
-        className="absolute bottom-3 -left-3 z-0 w-[50%] sm:-left-8"
-        initial={false}
-        animate={{ opacity: go ? 0.92 : 0 }}
-        transition={{ duration: 0.8, delay: go ? ghostDelay + 0.2 : 0 }}
-      >
-        <div className="animate-float" style={{ animationDelay: "-5s" }}>
-          <SampleCard card={SAMPLE_CARDS[2]} compact={true} still={true} />
-        </div>
-      </motion.div>
-
+    <div ref={ref} className="relative mx-auto mt-14 w-full max-w-[520px] lg:mt-0 lg:ml-auto xl:mb-12">
       {/* the mail */}
       <motion.div
-        className="absolute top-0 left-0 z-10 w-[84%] -rotate-[1.5deg]"
+        className="relative z-10 w-[84%] -rotate-[1.5deg]"
         initial={false}
         animate={{ opacity: go ? 1 : 0, y: go ? 0 : 16 }}
         transition={{ duration: 0.6, ease: "easeOut", delay: go ? mailDelay : 0 }}
@@ -64,14 +59,40 @@ function HeroStage() {
         <MailPaper show={go} base={reduce ? 0 : HIGHLIGHT_START} instant={reduce} />
       </motion.div>
 
-      {/* the finished card */}
+      {/* the finished card, in front of everything */}
       <motion.div
-        className="absolute right-0 bottom-0 z-20 w-[82%]"
+        className="relative z-20 -mt-2.5 ml-auto w-[82%] min-w-[258px] rounded-2xl sm:-mt-4 xl:shadow-front"
         initial={false}
         animate={go ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 28, scale: 0.96 }}
         transition={{ type: "spring", stiffness: 150, damping: 18, delay: go ? cardDelay : 0 }}
       >
         <SampleCard card={SAMPLE_CARDS[0]} />
+      </motion.div>
+
+      {/* behind it, on the right: you see the name and the time. The rows below them are covered
+          completely (also while the card floats), so no word is cut in half.
+          Width: 330px, or less on a small laptop, so that it never leaves the screen. */}
+      <motion.div
+        className="absolute bottom-[78px] left-[340px] z-10 hidden w-[min(330px,50vw-399px)] xl:block"
+        initial={false}
+        animate={go ? OUT : WAIT_RIGHT}
+        transition={slideOut(go ? ghostDelay : 0)}
+      >
+        <div className="animate-float" style={{ animationDelay: "-2s" }}>
+          <SampleCard card={SAMPLE_CARDS[1]} compact={true} still={true} />
+        </div>
+      </motion.div>
+
+      {/* behind it, on the left */}
+      <motion.div
+        className="absolute -bottom-[51px] -left-16 z-0 hidden w-[50%] xl:block"
+        initial={false}
+        animate={go ? OUT : WAIT_LEFT}
+        transition={slideOut(go ? ghostDelay + 0.2 : 0)}
+      >
+        <div className="animate-float" style={{ animationDelay: "-5s" }}>
+          <SampleCard card={SAMPLE_CARDS[2]} compact={true} still={true} />
+        </div>
       </motion.div>
     </div>
   );
