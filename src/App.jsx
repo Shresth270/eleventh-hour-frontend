@@ -6,7 +6,7 @@ import ProtectedRoute from "@/components/layout/ProtectedRoute.jsx";
 import ScrollToTop from "@/components/layout/ScrollToTop.jsx";
 import Landing from "@/pages/Landing.jsx";
 import NotFound from "@/pages/NotFound.jsx";
-import { appPages, forgotPasswordPage, loginPage, privacyPage, signupPage } from "@/lib/latePages.js";
+import { appPages, forgotPasswordPage, googleReturnPage, loginPage, privacyPage, signupPage } from "@/lib/latePages.js";
 
 // Which address shows which page.
 // The front page is always there. The other pages are loaded when someone needs them (lib/latePages.js),
@@ -21,6 +21,7 @@ export default function App() {
           <Route path="/login" element={<loginPage.Component />} />
           <Route path="/signup" element={<signupPage.Component />} />
           <Route path="/forgot-password" element={<forgotPasswordPage.Component />} />
+          <Route path="/google" element={<googleReturnPage.Component />} />
           <Route path="/privacy" element={<privacyPage.Component />} />
 
           {/* Everything under /app needs a login. The pages inside are listed in pages/app/AppPages.jsx */}

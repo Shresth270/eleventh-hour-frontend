@@ -43,7 +43,7 @@ Open http://localhost:5173.
 `vercel.json` does two things:
 
 - Every address opens the app, so refreshing `/app/feed` works.
-- It sends safety rules with every page. The important one is `Content-Security-Policy`: the browser runs only scripts from this site and Google's login button, so a script that someone sneaks into a page does nothing. **If you add another script from another website later (for example for visitor numbers), add its address to `script-src`**, or it will not load. The rules count only on Vercel, not with `npm run dev`.
+- It sends safety rules with every page. The important one is `Content-Security-Policy`: the browser runs only scripts from this site, so a script that someone sneaks into a page does nothing. **If you add another script from another website later (for example for visitor numbers), add its address to `script-src`**, or it will not load. The rules count only on Vercel, not with `npm run dev`.
 
 ## Folder map
 
@@ -51,7 +51,7 @@ Open http://localhost:5173.
 | --- | --- |
 | `src/config.js` | App name, contact email, API address, landing-page numbers, "the last 7 days", AI switch |
 | `src/App.jsx` | Which address shows which page |
-| `src/pages/` | One file per page: Landing, Signup, Login, ForgotPassword, Privacy, NotFound, `app/` for the logged-in pages and `app/admin/` for the admin |
+| `src/pages/` | One file per page: Landing, Signup, Login, ForgotPassword, GoogleReturn, Privacy, NotFound, `app/` for the logged-in pages and `app/admin/` for the admin |
 | `src/landing/` | The landing page sections |
 | `src/components/auth/` | "Continue with Google", the blue pass, the six code boxes, "Send me a new code" |
 | `src/components/feed/` | The cards, the filters, the big countdown, the loading shapes |
@@ -70,7 +70,7 @@ Open http://localhost:5173.
 
 ## How logging in works
 
-There are two ways in. The short one is **"Continue with Google"** (`components/auth/GoogleLogin.jsx`): Google's own button gives a signed token to the page, the server checks it (`POST /api/auth/google`), and you are in. The website asks the server for the Client ID, so there is nothing to set here. How to get one: `docs/google-login.md` in the backend. Without a Client ID, or when an ad blocker stops Google's script, the button is hidden.
+There are two ways in. The short one is **"Continue with Google"** (`components/auth/GoogleLogin.jsx`): the button sends you to Google, you choose your VIT account, and Google sends you back to `/google` (`pages/GoogleReturn.jsx`) with a signed token. The server checks the token (`POST /api/auth/google`), and you are in. There is no second window, because many browsers block those. The website asks the server for the Client ID, so there is nothing to set here. How to get one: `docs/google-login.md` in the backend. Without a Client ID the button is hidden.
 
 The other way is email and password:
 
