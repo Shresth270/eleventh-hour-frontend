@@ -171,9 +171,12 @@ export function cardFacts(item) {
 
 // ---------- can I apply? ----------
 
-// The first rule you don't meet, in a few words
+// The first rule you don't meet, in a few words.
+// When the mail names no branch or batch, the server looks at who got the mail.
 export function failWords(item) {
   var rules = item.eligibility || {};
+  var branches = rules.branches || [];
+  var batches = rules.batches || [];
   var reasons = item.myEligibility.reasons;
   for (var i = 0; i < reasons.length; i++) {
     if (reasons[i].result !== "fail") {
@@ -183,10 +186,16 @@ export function failWords(item) {
       return "Needs CGPA " + rules.minCgpa;
     }
     if (reasons[i].rule === "batch") {
-      return "Only for the " + rules.batches.join(", ") + " batch";
+      if (batches.length === 0) {
+        return "Not sent to your batch";
+      }
+      return "Only for the " + batches.join(", ") + " batch";
     }
     if (reasons[i].rule === "branch") {
-      return "Only for " + branchWords(rules.branches);
+      if (branches.length === 0) {
+        return "Not sent to your branch";
+      }
+      return "Only for " + branchWords(branches);
     }
     if (rules.maxBacklogs === 0) {
       return "No backlogs allowed";

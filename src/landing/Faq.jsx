@@ -19,7 +19,7 @@ var QUESTIONS = [
   {
     q: "Where do the cards come from?",
     a:
-      "From the placement mails your college sends to the whole batch. New cards come from the mails of the last " +
+      "From the placement mails your college sends to many branches at once. A mail that goes to only one branch can be missing, so check your college inbox too. New cards come from the mails of the last " +
       MAIL_DAYS +
       " days, and older cards stay. We never open your inbox. If a private mail comes in, like one with a password, we don't keep it.",
   },
